@@ -219,11 +219,11 @@ fSplitDateTime <- function(
   ## This function helps exporting to the format required by the
   ## REddyProc web interface with columns Year, DoY, and Hour
   df_ydh <- df %>% mutate(
-    Year = as.POSIXlt(.data$DateTime)$year + 1900,
-    DoY = as.POSIXlt(.data$DateTime)$yday + 1 ,
-    Hour = as.POSIXlt(.data$DateTime)$hour + as.POSIXlt(.data$DateTime)$min/60
+    Year = as.POSIXlt(!!sym("DateTime"))$year + 1900,
+    DoY = as.POSIXlt(!!sym("DateTime"))$yday + 1 ,
+    Hour = as.POSIXlt(!!sym("DateTime"))$hour + as.POSIXlt(!!sym("DateTime"))$min/60
   ) %>%
-    select(.data$Year, .data$DoY, .data$Hour, !.data$DateTime)
+    select(!!sym("Year"), !!sym("DoY"), !!sym("Hour"), !(!!sym("DateTime")))
   df_ydh
 }
 

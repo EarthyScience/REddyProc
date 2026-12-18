@@ -129,7 +129,7 @@ fLoadFluxnet15 <- function(file_path, additional_columns = character(0),
   # df_fn15 <- read_csv(file_path, ...)
   # df_fn15 <- read_csv(file_path, col_types = col_standard, ...)
   df_fn15 <- read_csv(file_path, col_types = col, ...)
-  df_unitsin <- df_units %>% filter(.data$varname %in% names(df_fn15))
+  df_unitsin <- df_units %>% filter(!!sym("varname") %in% names(df_fn15))
   df_fn15 <- df_fn15 %>% as.data.frame() %>%
     set_varunit_attributes(df_unitsin$varname, df_unitsin$unit)
   read_from_fluxnet15(df_fn15, colname_NEE = colname_NEE)
@@ -138,8 +138,8 @@ fLoadFluxnet15 <- function(file_path, additional_columns = character(0),
 .tmp.f <- function(){
   ds <- Example_DETha98 %>%
     fConvertTimeToPosix('YDH',Year = 'Year',Day = 'DoY', Hour = 'Hour') %>%
-    rename(SW_IN = .data$Rg, TA = .data$Tair, USTAR = .data$Ustar) %>%
-    mutate(TIMESTAMP_END = POSIXctToBerkeleyJulianDate(.data$DateTime)) %>%
+    rename(SW_IN = !!sym("Rg"), TA = !!sym("TA"), USTAR = !!sym("Ustar")) %>%
+    mutate(TIMESTAMP_END = POSIXctToBerkeleyJulianDate(!!sym("DateTime"))) %>%
     select(one_of(c("TIMESTAMP_END","NEE","SW_IN","TA","VPD","USTAR")))
   fname <- tempfile()
   write_csv(ds, fname)
@@ -168,14 +168,14 @@ read_from_fluxnet15 <- function(ds, colname_NEE = "NEE"){
     ("USTAR_QC" %in% names(ds)) && is.numeric(ds$USTAR_QC)) ds$USTAR_QC else
       rep(1L, nrow(ds))
   ds_eproc <- ds %>% mutate(
-    DateTime = BerkeleyJulianDateToPOSIXct(.data$TIMESTAMP_END),
+    DateTime = BerkeleyJulianDateToPOSIXct(!!sym("TIMESTAMP_END")),
     NEE = .data[[colname_NEE]],
-    Ustar = ifelse(ustar_qc <= 2L, .data$USTAR, NA_real_)
+    Ustar = ifelse(ustar_qc <= 2L, !!sym("USTAR"), NA_real_)
   )
 
-  if ("TA" %in% names(ds_eproc)) ds_eproc <- ds_eproc %>% mutate( Tair = .data$TA)
-  if ("TS" %in% names(ds_eproc)) ds_eproc <- ds_eproc %>% mutate( Tsoil = .data$TS)
-  if ("SW_IN" %in% names(ds_eproc)) ds_eproc <- ds_eproc %>% mutate( Rg = .data$SW_IN)
+  if ("TA" %in% names(ds_eproc)) ds_eproc <- ds_eproc %>% mutate( Tair = !!sym("TA"))
+  if ("TS" %in% names(ds_eproc)) ds_eproc <- ds_eproc %>% mutate( Tsoil = !!sym("TS"))
+  if ("SW_IN" %in% names(ds_eproc)) ds_eproc <- ds_eproc %>% mutate( Rg = !!sym("SW_IN"))
   ds_eproc
 }
 
@@ -301,12 +301,12 @@ fLoadAmeriflux22 <- function(file_path, ...) {
 #' @export
 read_from_ameriflux22 <- function(df){
   ds_eproc <- df %>% mutate(
-    DateTime = BerkeleyJulianDateToPOSIXct(.data$TIMESTAMP_END),
-    RH = ifelse(between(.data$RH,100.0,105.0),100.0, .data$RH),
-    VPD = fCalcVPDfromRHandTair(.data$RH, .data$TA)
+    DateTime = BerkeleyJulianDateToPOSIXct(!!sym("TIMESTAMP_END")),
+    RH = ifelse(between(!!sym("RH"),100.0,105.0),100.0, !!sym("RH")),
+    VPD = fCalcVPDfromRHandTair(!!sym("RH"), !!sym("TA"))
   ) %>%
     select("DateTime", NEE = "FC",	Rg = "SW_IN",	Tair="TA",	rH="RH",
-           .data$VPD, Ustar = "USTAR", .data$LE, .data$H )
+           !!sym("VPD"), Ustar = "USTAR", !!sym("LE"), !!sym("H") )
   varnames = names(ds_eproc)[-1] # all except DateTime
   units = REddyProc_defaultunits(varnames)
   ds_eproc <- ds_eproc %>%
