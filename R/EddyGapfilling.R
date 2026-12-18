@@ -722,7 +722,6 @@ sEddyProc_sMDSGapFillAfterUstar <- function(
   } else {
     if (!("season" %in% colnames(sTEMP)) ) stop(
       "Seasons not defined yet. Provide argument seasonFactor to sEstUstarThold.")
-    # make sure merge will work
     colnames(uStarTh) <- c("season", "uStarThreshold")
     if (any(!is.finite(uStarTh$uStarThreshold))) stop(
       "must provide finite uStarThresholds")
@@ -730,7 +729,14 @@ sEddyProc_sMDSGapFillAfterUstar <- function(
     if (length(iMissingLevels) ) stop(
       "missing uStarTrheshold for seasons "
       , paste(levels(.self$sTEMP$season)[iMissingLevels], collapse = ", "))
-    tmpDs <- merge(subset(sTEMP, select = "season"), uStarTh, all.x = TRUE)
+    if (anyDuplicated(as.character(uStarTh$season))) stop(
+      "duplicated seasons in uStarTh: "
+      , paste(unique(uStarTh$season[duplicated(uStarTh$season)]), collapse = ", "))
+    uStarTh$season = factor(uStarTh$season, levels = levels(sTEMP$season))
+    # left_join returns exactly the rows in its first argument
+    tmpDs <- left_join(subset(sTEMP, select = "season"), uStarTh, by = "season")
+    # merge may go wrong: groups them by key, in the order each key first appears,
+    #tmpDs_depr <- merge(subset(sTEMP, select = "season"), uStarTh, all.x = TRUE, sort=FALSE)
     uStarThresVec <- tmpDs[, 2L]
   }
   # Check column names (with 'none' as dummy)

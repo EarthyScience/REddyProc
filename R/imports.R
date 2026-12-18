@@ -8,17 +8,18 @@ NULL
 # #' @importFrom mlegp mlegp predict.gp
 #' @importFrom rlang UQ sym syms
 #' @importFrom readr col_character col_double col_guess col_factor cols cols_only
-#'        read_csv write_csv read_lines
+#' @importFrom readr read_csv write_csv read_lines
+#' @importFrom lubridate force_tz
 NULL
 
 #' @importFrom grDevices adjustcolor colorRampPalette dev.off pdf png rgb
-#'        devAskNewPage
+#' @importFrom grDevices devAskNewPage
 #' @importFrom graphics abline axis box close.screen curve image legend lines
-#'        mtext par plot points polygon screen split.screen
+#' @importFrom graphics mtext par plot points polygon screen split.screen
 #' @importFrom stats aggregate anova approx coef cor cov lm median na.omit
-#'        nls nls.control optim predict quantile resid rnorm sd setNames
+#' @importFrom stats nls nls.control optim predict quantile resid rnorm sd setNames
 #' @importFrom utils capture.output download.file read.csv recover write.table
-#'        warnErrList head tail
+#' @importFrom utils warnErrList head tail
 #' @importFrom stats plogis qlogis
 NULL
 

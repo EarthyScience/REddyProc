@@ -201,11 +201,11 @@ usEstUstarThreshold = function(
 	tdsc <- as.data.frame(table(dsc$season)); colnames(tdsc) <- c("season", "nRec")
 	# some seasons might be absent in dsc from cleaning, construct vectors
 	# that report NA for missing seasons
-	nRecValidInSeason <- merge(data.frame(season = levels(ds$season) )
-	                           , tdsc, all.x = TRUE)
-	nRecValidInSeasonYear <- merge(nRecValidInSeason, data.frame(
-	  season = names(yearOfSeasonFactor), seasonYear = yearOfSeasonFactor)
-	                            , all.x = TRUE)
+	nRecValidInSeason <- left_join(data.frame(season = levels(ds$season))
+	                           , tdsc, by="season")
+	nRecValidInSeasonYear <- left_join(nRecValidInSeason, data.frame(
+	  season = names(yearOfSeasonFactor), seasonYear = yearOfSeasonFactor),
+	  by = "season")
 	nYear <- nRecValidInSeasonYear %>%
 	  group_by(!!sym("seasonYear")) %>%
 	  summarize(nRec = sum(!!sym("nRec"), na.rm = TRUE))
@@ -290,7 +290,7 @@ usEstUstarThreshold = function(
 	if (isTRUE(ctrlUstarSub$isUsingOneBigSeasonOnFewRecords) )
 		seasonYearsPooled <- union(seasonYearsWithFewData, seasonYearsPooled)
 	resultsSeasonYearPooled <- if (!length(seasonYearsPooled) ) {
-				resultsSeasonYearPooled <- data.frame(seasonYear = NA_character_
+				resultsSeasonYearPooled <- data.frame(seasonYear = NA_integer_
 				        , nRec = NA_integer_ , uStarPooled = NA_real_)[FALSE, ]
 			} else {
 				#dscPooled <- dsc %>% filter(UQ(sym("seasonYear")) %in% !!seasonYearsPooled)
@@ -319,13 +319,16 @@ usEstUstarThreshold = function(
 				# omit gettting binning into ds
 				# (do not overwrite bins from seasonal estimates)
 				resultsSeasonYearPooled <- data.frame(
-				  seasonYear = names(uStarYears)
+				  seasonYear = as.integer(names(uStarYears))
 				  , nRec = as.vector(table(dscPooled$seasonYear))
 				  , uStarPooled = uStarYears
 				)
 			}
-	resultsSeasonYear <- merge(resultsSeasonYear, resultsSeasonYearPooled
-	                           , all.x = TRUE)
+	resultsSeasonYear <- left_join(
+	  resultsSeasonYear
+	  , select(resultsSeasonYearPooled, c(!!sym("seasonYear"), !!sym("uStarPooled")))
+	  , by = "seasonYear"
+	  )
 	isFinitePooled <- is.finite(resultsSeasonYear$uStarPooled)
 	resultsSeasonYear$uStarAggr[isFinitePooled] <-
 	  resultsSeasonYear$uStarPooled[isFinitePooled]
@@ -338,11 +341,11 @@ usEstUstarThreshold = function(
 	#----- propagate aggregate estimates back to NA-slots of years and seaons
 	isNonFinite <- !is.finite(resultsSeasonYear$uStarAggr)
 	resultsSeasonYear$uStarAggr[isNonFinite] <- uStarMedianYears
-	# merge yearly aggregated estimates to season and replace by finite
+	# left-join yearly aggregated estimates to season and replace by finite
 	# seasonal estimates
-	resultsSeason <- merge(resultsSeason
+	resultsSeason <- left_join(resultsSeason
 	                       , resultsSeasonYear[, c("seasonYear", "uStarAggr")]
-	                       , all.x = TRUE)
+	                       , by="seasonYear")
 	isFiniteEst <- (is.finite(resultsSeason$uStarSeasonEst))
 	resultsSeason$uStarAggr[isFiniteEst] <- resultsSeason$uStarSeasonEst[isFiniteEst]
 	#
@@ -645,7 +648,7 @@ usControlUstarSubsetting <- function(
 	# 1.) , selection parameter for which fwd and back modes? fwd2 as default...
 	# 2.) , MIN_VALUE_PERIOD <<- 3000 # per whole data set... double check C code
 	# 3.) , MIN_VALUE_SEASON <<- 160 #if #number of data points in one any season
-	# are smaller than that, merge to one big season
+	# are smaller than that, aggregate to one big season
 	#define MIN_VALUE_PERIOD    		3000		/* min values for compute u * threshold */
 	#define MIN_VALUE_SEASON				160			/* min for seasons */
 	#define TA_CLASS_MIN_SAMPLE				100
@@ -1207,7 +1210,7 @@ usGetAnnualSeasonUStarMap <- function(
 	# deprecated: done in sEstUstarThreshold
 	dsSeasons <- uStarTh[uStarTh$aggregationMode == "season"
 	                   , c("season", "seasonYear"), drop = FALSE]
-	res2 <- merge(dsSeasons, dsYear)
+	res2 <- left_join(dsSeasons, dsYear, by = "seasonYear")
 	res2$seasonYear <- NULL
 	# transform column names of "x%" to "Ux" with leading zeros
 	colnames(res2)[-(1:2)] <- (gsub(" ", "0", sprintf("U%2s", gsub("%", ""

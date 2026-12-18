@@ -71,6 +71,7 @@ test_that("sEddyProc_sSetUStarSeasons",{
   expect_true(length(eddyC$sTEMP$season) > 0)
 })
 
+
 test_that("sEstUstarThold: standard case",{
 			eddyC <- sEddyProc$new(
 			  'DE-Tha', EddyDataWithPosix.F, c('NEE','Rg','Tair','VPD','Ustar'))
@@ -117,6 +118,21 @@ test_that("sEstUstarThold: different seasons",{
 			)
 			expect_equal( levels(seasonFactor), levels(eddyC$sTEMP$season))
 		})
+
+test_that("sEddyProc_sSetUStarSeasons nonalphabetically",{
+  eddyC <- sEddyProc$new(
+    'DE-Tha', EddyDataWithPosix.F, c('NEE','Rg','Tair','VPD','Ustar'))
+  # within-year seasons: Jan-Feb + Dec share label "1998012", which sorts after "1998009"
+  seasonFactor <- usCreateSeasonFactorMonthWithinYear(eddyC$sDATA$sDateTime - 900)
+  lev <- levels(seasonFactor)
+  thr <- setNames(seq(0.1, by = 0.1, length.out = length(lev)), lev)  # distinct value per season
+  eddyC$sSetUStarSeasons(seasonFactor)
+  eddyC$sSetUstarScenarios(data.frame(season = lev, uStar = unname(thr)))
+  suppressWarnings(eddyC$sMDSGapFillUStarScens("NEE", FillAll = FALSE))
+  applied  <- as.numeric(eddyC$sExportResults()$Ustar_uStar_Thres)
+  expected <- unname(thr[as.character(seasonFactor)])
+  expect_equal(applied, expected)
+})
 
 test_that("sEstUstarThold: using ChangePointDetection",{
 			eddyC <- sEddyProc$new(

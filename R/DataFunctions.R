@@ -433,14 +433,17 @@ fExpandToFullYear <- function(
   DataYear.V.n <- Data.V.n[(Year.i == as.numeric(format(Time.V.p, '%Y')))]
 
   if (sum(!is.na(DataYear.V.n)) == 0) {
-    ExpData.F.n <- data.frame(cbind(DateTime = FullYear.V.p, Data = rep(NA_real_, length(FullYear.V.p))))
+    ExpData.F.n <- data.frame(DateTime = FullYear.V.p, Data = rep(NA_real_, length(FullYear.V.p)))
     warning(CallFunction.s, ':::fExpandToFullYear::: Variable \'', attr(Data.V.n, 'varnames'), '\' contains no data for year ', Year.i, '!')
-  } else if (length(TimeYear.V.p != length(FullYear.V.p))) {
-    ExpData.F.n <- merge(cbind(DateTime = FullYear.V.p), cbind(DateTime = TimeYear.V.p, Data = DataYear.V.n), by = 'DateTime', all = T, sort = T)
+  } else if (length(TimeYear.V.p) != length(FullYear.V.p)) {
+    ExpData.F.n <- tmp1 <- left_join(
+      data.frame(DateTime = FullYear.V.p), data.frame(DateTime = TimeYear.V.p, Data = DataYear.V.n),
+      by = "DateTime")
   } else {
-    ExpData.F.n <- data.frame(cbind(DataTime = TimeYear.V.p, Data = Data.V.n))
+    ExpData.F.n <- tmp2 <- data.frame(DateTime = TimeYear.V.p, Data = DataYear.V.n)
   }
-  ExpData.F.n$DateTime <- .POSIXct(ExpData.F.n$DateTime, tz = tz)
+  # convert to tzone as if parsed from string without timezone (changes absolute time)
+  ExpData.F.n$DateTime <- force_tz(ExpData.F.n$DateTime, tzone = tz)
   attr(ExpData.F.n$Data, 'varnames') <- attr(Data.V.n, 'varnames')
   attr(ExpData.F.n$Data, 'units') <- attr(Data.V.n, 'units')
 

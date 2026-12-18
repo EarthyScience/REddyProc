@@ -104,8 +104,8 @@ test_that("sPlotFingerprintY with all missing: error caught",{
   data2 <- EddyDataWithPosix2yr.F
   data2$NEE[data2$Year == 1999] <- NA
   EProc2 <- sEddyProc$new('DE-Tha', data2, c('NEE','Rg', 'Tair', 'VPD'))
-  EProc2$sPlotFingerprintY("NEE", Year = 1999)
-  EProc2$sPlotFingerprint("NEE", Dir=tempdir())
+  suppressWarnings(EProc2$sPlotFingerprintY("NEE", Year = 1999))
+  suppressWarnings(EProc2$sPlotFingerprint("NEE", Dir=tempdir()))
 })
 
 

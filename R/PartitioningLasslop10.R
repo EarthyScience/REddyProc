@@ -350,7 +350,7 @@ partGLControl <- function(
 			## the daytime-fitting and can be NA,
 			## \code{E0} is used as given temperature sensitivity and varied according
 			## to \code{sdE0} in the bootstrap.
-		  E0 = NA_real_, sdE0 = NA_real_, RRef = NA_real_)	
+		  E0 = NA_real_, sdE0 = NA_real_, RRef = NA_real_)
 		, replaceMissingSdNEEParms = c(perc = 0.2, minSd = 0.7)	##<< parameters for
 		  ## replacing missing standard deviation of NEE.
 			## see \code{replaceMissingSdByPercentage}.
@@ -908,22 +908,26 @@ partGLInterpolateFluxes <- function(
 	## Parameter estimates are reported for the central record of the window, or
 	## if \code{isTRUE(controlGLPart.l$isAssociateParmsToMeanOfValids)} for the
 	## mean time of all valid records within the window
-	# for each original record merge parameters assicated with previous fit or
+	# for each original record assign parameters assicated with previous fit or
 	# next fit respectively
 	colNameAssoc <- if (isTRUE(controlGLPart$isAssociateParmsToMeanOfValids) )
 	  "iMeanRec" else "iCentralRec"
 	dsAssoc <- .partGPAssociateSpecialRows(summaryLRC[[colNameAssoc]], nRec)
-	# now we have columns iBefore and iAfter, which can be used to merge the
+	# now we have columns iBefore and iAfter, which can be used to left_join the
 	# parameter estimate columns to each row
 	parNames <- lrcFitter$getParameterNames()
-	dsBefore <- merge(
-			structure(data.frame(dsAssoc$iSpecialBefore, dsAssoc$iBefore)
-			          , names = c("iParRec", colNameAssoc))
-			, summaryLRC[, c(colNameAssoc, parNames)]
+	dsBefore <- left_join(
+	  summaryLRC[, c(colNameAssoc, parNames)],
+	  structure(data.frame(dsAssoc$iSpecialBefore, dsAssoc$iBefore)
+	            , names = c("iParRec", colNameAssoc)),
+	  by = colNameAssoc
 	)
-	dsAfter  <- merge(structure(data.frame(dsAssoc$iSpecialAfter, dsAssoc$iAfter)
-	             , names = c("iParRec", colNameAssoc))
-	             , summaryLRC[, c(colNameAssoc, lrcFitter$getParameterNames())])
+	dsAfter <- left_join(
+	  summaryLRC[, c(colNameAssoc, lrcFitter$getParameterNames())],
+	  structure(data.frame(dsAssoc$iSpecialAfter, dsAssoc$iAfter)
+	                            , names = c("iParRec", colNameAssoc)),
+	  by = colNameAssoc
+	)
 	if ( (nrow(dsBefore) != nRec) || (nrow(dsAfter) != nRec)) stop(#
 	  "error in merging parameters to original records.")
 	Reco2 <- lapply(list(dsBefore, dsAfter), function(dsi) {
@@ -1003,7 +1007,7 @@ computeAggregatedCovariance <- function(
 ) {
 	sumCovGPP <- 0
 	sumCovReco <- 0
-	# merge parameters to predictors
+	# left_join parameters to predictors
 	isValidWin <- is.finite(resParms$parms_out_range)
 	summaryLRC <- resParms[isValidWin, , drop = FALSE]
 	resOptList <- resParms$resOptList[isValidWin]
@@ -1011,16 +1015,20 @@ computeAggregatedCovariance <- function(
 	  "iMeanRec" else "iCentralRec"
 	dsAssoc <- .partGPAssociateSpecialRows(summaryLRC[[colNameAssoc]], nRec)
 	# now we have columns iBefore and iAfter, which can be used to
-	# merge the parameter estimate columns to each row
+	# left_join the parameter estimate columns to each row
 	parNames <- lrcFitter$getParameterNames()
-	dsBefore <- merge(
-			structure(data.frame(dsAssoc$iSpecialBefore, dsAssoc$iBefore)
-			          , names = c("iParRec", colNameAssoc))
-			, summaryLRC[, c(colNameAssoc, parNames)]
+	dsBefore <- left_join(
+	  summaryLRC[, c(colNameAssoc, parNames)],
+	  structure(data.frame(dsAssoc$iSpecialBefore, dsAssoc$iBefore)
+	            , names = c("iParRec", colNameAssoc)),
+	  by = colNameAssoc
 	)
-	dsAfter  <- merge(structure(data.frame(dsAssoc$iSpecialAfter, dsAssoc$iAfter)
-	       , names = c("iParRec", colNameAssoc))
-	       , summaryLRC[, c(colNameAssoc, lrcFitter$getParameterNames())])
+	dsAfter <- left_join(
+	  summaryLRC[, c(colNameAssoc, lrcFitter$getParameterNames())],
+	  structure(data.frame(dsAssoc$iSpecialAfter, dsAssoc$iAfter)
+	            , names = c("iParRec", colNameAssoc)),
+	  by = colNameAssoc
+	)
 	#
 	# compute gradients (each entry is a list with components vectors Reco and GPP
 	grad2 <- lapply(list(dsBefore, dsAfter), function(dsi) {
