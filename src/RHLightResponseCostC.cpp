@@ -5,6 +5,30 @@ using namespace Rcpp;
 
 double square(double x){ return(x*x); }
 
+//' RHLightResponseCostC
+//'
+//' Computing residual sum of squares for predictions vs. data of NEE implemented
+//'   in C. See \code{\link{LightResponseCurveFitter_computeCost}} for a description.
+//' @param theta parameter vector with positions as in argument of
+//'   \code{\link{LightResponseCurveFitter_getParameterNames}}
+//' @param flux numeric: NEP (-NEE) or GPP time series [umolCO2 / m2 / s],
+//'   should not contain NA
+//' @param sdFlux numeric: standard deviation of Flux [umolCO2 / m2 / s],
+//'   should not contain NA
+//' @param parameterPrior numeric vector along theta: prior estimate of
+//'   parameter (range of values)
+//' @param sdParameterPrior standard deviation of parameterPrior
+//' @param Rg ppfd [numeric] -> photosynthetic flux density
+//'   [umol / m2 / s] or Global Radiation
+//' @param VPD VPD [numeric] -> Vapor Pressure Deficit [hPa]
+//' @param Temp Temp [degC] -> Temperature [degC]
+//' @param VPD0 VPD0 [hPa] -> Parameters VPD0 fixed to 10 hPa
+//' @param fixVPD boolean scalar or vector of nrow theta:
+//'   fixVPD if TRUE the VPD effect is not considered and VPD is not part
+//'   of the computation
+//' @seealso \code{\link{REddyProc-package}}
+//' @author (Department for Biogeochemical Integration at MPI-BGC, Jena, Germany)
+//' @aliases _REddyProc_RHLightResponseCostC
 // [[Rcpp::export]]
 NumericVector RHLightResponseCostC(NumericVector theta, NumericVector flux, NumericVector sdFlux, NumericVector parameterPrior, NumericVector sdParameterPrior
 		, NumericVector Rg, NumericVector VPD, NumericVector Temp, NumericVector VPD0, LogicalVector fixVPD

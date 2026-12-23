@@ -17,4 +17,7 @@ it to \code{\link{read_from_ameriflux22}}.
 }
 \seealso{
 \code{\link{read_from_ameriflux22}} \code{\link{help_export}}
+
+
+\code{\link{REddyProc-package}}
 }

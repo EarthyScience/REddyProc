@@ -3,58 +3,104 @@
 #+++ Dependencies: <none>
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' help DateTimes
+#'
+#' Overview of functions helping with Timestamps and Dates
+#' @details Functions helping with preparing and subsetting timestamps:
+#' \itemize{
+#' \item Convert different time formats to POSIX:
+#' \code{\link{fConvertTimeToPosix}}
+#' \item Convert JulianDate format used in Berkeley release to POSIXct:
+#' \code{\link{BerkeleyJulianDateToPOSIXct}}
+#' \item Return the first timestamp at (end_of_first_record_in_day) and the
+#' last at midnight:
+#' \code{\link{get_day_boundaries}}
+#' \item Omit records before the start of the first full day and the end of
+#' the last full day:
+#' \code{\link{filter_entire_days}}
+#' \item Subset data.frame to given years respecting the end-of-period
+#' convention: \code{\link{filter_years_eop}}
+#' }
+#'
+#' Back to \link{REddyProc-package}.
+#' @author TW
 #' @export
 help_DateTimes <- function(
-  ### Overview of functions helping with Timestamps and Dates
 ){
-  ##author<< TW
-  ##details<<
-  ## Functions helping with preparing and subsetting timestamps:
-  ## \itemize{
-  ## \item Convert different time formats to POSIX:
-  ##   \code{\link{fConvertTimeToPosix}}
-  ## \item Convert JulianDate format used in Berkeley release to POSIXct:
-  ##   \code{\link{BerkeleyJulianDateToPOSIXct}}
-  ## \item Return the first timestamp at (end_of_first_record_in_day) and the
-  ## last at midnight:
-  ##  \code{\link{get_day_boundaries}}
-  ## \item Omit records before the start of the first full day and the end of
-  ## the last full day:
-  ##  \code{\link{filter_entire_days}}
-  ## \item Subset data.frame to given years respecting the end-of-period
-  ##   convention: \code{\link{filter_years_eop}}
-  ## }
-  ##
-  ## Back to \link{REddyProc-package}.
   "type ?help_DateTimes"
 }
-
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Time format conversion to POSIX
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fConvertTimeToPosix
+#'
+#' Convert different time formats to POSIX
+#' @details The different time formats are converted to POSIX (GMT) and a 'TimeDate'
+#' column is prefixed to the data frame
+#'
+#' Implemented time formats:
+#' \describe{
+#' \item{YDH}{ year, day of year, hour in decimal
+#' (e.g. 1998, 1, 10.5).
+#' The day (of year) format is (1-365 or 1-366 in leap years).
+#' The hour format is decimal time (0.0-23.5).
+#' }
+#' \item{YMDH}{year, month, day of month, hour in decimal
+#' (e.g. 1998, 1, 1, 10.5)
+#' The month format is (1-12)
+#' The day (of month) format is (1-31).
+#' }
+#' \item{YMDHM}{year, month, day of month, integer hour, minute
+#' (e.g. 1998, 1, 1, 10, 30)
+#' The hour format is (0-23)
+#' The minute format is (0-59)
+#' }
+#' }
+#' @param Data.F Data frame with time columns to be converted
+#' @param TFormat Abbreviation for implemented time formats,
+#' see details
+#' @param Year Column name of year
+#' @param Month Column name of month
+#' @param Day Column name of day
+#' @param Hour Column name of hour
+#' @param Min Column name of min
+#' @param TName Column name of new column
+#' @param TFormat.s deprecated
+#' @param Year.s deprecated
+#' @param Month.s deprecated
+#' @param Day.s deprecated
+#' @param Hour.s deprecated
+#' @param Min.s deprecated
+#' @param TName.s deprecated
+#' @param tz timezone used to store the data. Advised to keep
+#' GMT to avoid daytime shifting issues
+#' @return Data frame with prefixed POSIX time column.
+#' @seealso \code{\link{help_DateTimes}}
+#'
+#' \code{\link{REddyProc-package}}
+#' @author AMM, TW
+#' @examples
+#' # See unit test in test_fConvertTimeToPosix for example
 #' @export
 fConvertTimeToPosix <- function(
-  ### Convert different time formats to POSIX
-  Data.F                   ##<< Data frame with time columns to be converted
-  , TFormat = TFormat.s    ##<< Abbreviation for implemented time formats,
-  ## see details
-  , Year = if (!missing(Year.s)) Year.s else 'none'        ##<< Column name of year
-  , Month = if (!missing(Month.s)) Month.s else 'none'       ##<< Column name of month
-  , Day = if (!missing(Day.s)) Day.s else 'none'         ##<< Column name of day
-  , Hour = if (!missing(Hour.s)) Hour.s else 'none'        ##<< Column name of hour
-  , Min = if (!missing(Min.s)) Min.s else 'none'         ##<< Column name of min
-  , TName = if (!missing(TName.s)) TName.s else 'DateTime'   ##<< Column name of new column
-  , TFormat.s  ##<< deprecated
-  , Year.s ##<< deprecated
-  , Month.s ##<< deprecated
-  , Day.s ##<< deprecated
-  , Hour.s ##<< deprecated
-  , Min.s ##<< deprecated
-  , TName.s ##<< deprecated
-  , tz = 'GMT'				     ##<< timezone used to store the data. Advised to keep
-    ## GMT to avoid daytime shifting issues
+  Data.F
+  , TFormat = TFormat.s
+  , Year = if (!missing(Year.s)) Year.s else 'none'
+  , Month = if (!missing(Month.s)) Month.s else 'none'
+  , Day = if (!missing(Day.s)) Day.s else 'none'
+  , Hour = if (!missing(Hour.s)) Hour.s else 'none'
+  , Min = if (!missing(Min.s)) Min.s else 'none'
+  , TName = if (!missing(TName.s)) TName.s else 'DateTime'
+  , TFormat.s
+  , Year.s
+  , Month.s
+  , Day.s
+  , Hour.s
+  , Min.s
+  , TName.s
+  , tz = 'GMT'
 ){
   varNamesDepr <- c(
     "TFormat.s","Year.s","Month.s","Day.s","Hour.s","Min.s","TName.s")
@@ -66,40 +112,15 @@ fConvertTimeToPosix <- function(
   if (length(iDepr)) warning(
     "Argument names ",varNamesDepr[iDepr]," have been deprecated."
     ," Please, use instead ", varNamesNew[iDepr])
-  ##author<< AMM, TW
   #!Attention with MDS pwwave output file: Do not use YDH since julday (day of year)
   # is 366 but year is already the next year, use YMDHM instead!
-  ##details<<
-  ## The different time formats are converted to POSIX (GMT) and a 'TimeDate'
-  ## column is prefixed to the data frame
   #
-  ##seealso<< \code{\link{help_DateTimes}}
   #Check if specified columns exist and are in data frame, with 'none' as dummy
   NoneCols.b <- c(Year, Month, Day, Hour, Min) %in% 'none'
   fCheckColNames(Data.F, c(Year, Month, Day, Hour, Min)[!NoneCols.b]
                  , 'fConvertTimeToPosix')
   fCheckColNum(Data.F, c(Year, Month, Day, Hour, Min)[!NoneCols.b]
                , 'fConvertTimeToPosix')
-  ##details<<
-  ## Implemented time formats:
-  ## \describe{
-  ## \item{YDH}{ year, day of year, hour in decimal
-  ## (e.g. 1998, 1, 10.5).
-  ## The day (of year) format is (1-365 or 1-366 in leap years).
-  ## The hour format is decimal time (0.0-23.5).
-  ## }
-  ## \item{YMDH}{year, month, day of month, hour in decimal
-  ## (e.g. 1998, 1, 1, 10.5)
-  ## The month format is (1-12)
-  ## The day (of month) format is (1-31).
-  ## }
-  ## \item{YMDHM}{year, month, day of month, integer hour, minute
-  ## (e.g. 1998, 1, 1, 10, 30)
-  ## The hour format is (0-23)
-  ## The minute format is (0-59)
-  ## }
-  ## }
-  ##
   if (TFormat == 'YDH') {
     if (any(c(Year, Day, Hour) == 'none') ) stop(
       'With time format \'YDH\' year, day of year (DoY), and hour '
@@ -237,11 +258,6 @@ fConvertTimeToPosix <- function(
     'Converted time format \'', TFormat, '\' to POSIX with column name \''
     , TName, '\'.')
   Data.F
-  ##value<<
-  ## Data frame with prefixed POSIX time column.
-}
-attr(fConvertTimeToPosix, 'ex') <- function() {
-  # See unit test in test_fConvertTimeToPosix for example
 }
 
 is_leap_year_of_date <- function(d){
@@ -254,21 +270,25 @@ is_leap_year <- function (y){
   y%%4 == 0 & (y%%100 != 0 | y%%400 == 0)
 }
 
+#' getTZone
+#'
+#' extracts the timezone attribute from POSIXct with default on missing
+#' @param x POSIXct vector
+#' @param default time zone returned,
+#' if x has not timezone associated or attribute is the zero string
+#' @seealso \code{\link{REddyProc-package}}
+#' @examples
+#' getTZone(as.POSIXct("2010-07-01 16:00:00", tz = "etc/GMT-1") )
+#' getTZone(as.POSIXct("2010-07-01 16:00:00") )
+#' # printed with local time zone, but actually has no tz attribute
+#' getTZone(Sys.time())
 #' @export
 getTZone <- function(
-  ### extracts the timezone attribute from POSIXct with default on missing
-  x					          ##<< POSIXct vector
-  , default = "GMT"		##<< time zone returned,
-  ## if x has not timezone associated or attribute is the zero string
+  x
+  , default = "GMT"
 ) {
   tzone <- attr(x, "tzone")
   if (length(tzone) && nzchar(tzone)) tzone else default
-}
-attr(getTZone, "ex") <- function() {
-  getTZone(as.POSIXct("2010-07-01 16:00:00", tz = "etc/GMT-1") )
-  getTZone(as.POSIXct("2010-07-01 16:00:00") )
-  # printed with local time zone, but actually has no tz attribute
-  getTZone(Sys.time())
 }
 
 #' Get the timestep in fractional hours
@@ -278,25 +298,51 @@ attr(getTZone, "ex") <- function() {
 #' @param x Vector of POSIX timestamps of at least length 2.
 #' @return Numeric scalar of the time difference of the first two entries
 #'   in fraction hours.
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 get_timestep_hours <- function(x){
   as.numeric(difftime(x[2],x[1], units = "hours"))
 }
 
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCheckHHTimeSeries
+#'
+#' Check half-hourly time series data
+#' @details The number of steps per day can be 24 (hourly) or 48 (half-hourly).
+#'
+#' The time stamp needs to be provided in POSIX time format,
+#'
+#' equidistant half-hours,
+#'
+#' and stamped on the half hour.
+#'
+#' The sEddyProc procedures require at least three months of data.
+#'
+#' Full days of data are preferred: the total amount of data rows should be
+#' a multiple of the daily time step, and
+#'
+#' in accordance with FLUXNET standards, the dataset is spanning from the
+#' end of the first (half-)hour (0:30 or 1:00, respectively) and
+#' to midnight (0:00).
+#' @param Time Time vector in POSIX format
+#' @param DTS Number of daily time steps (24 or 48)
+#' @param CallFunction Name
+#' of function called from
+#' @param Time.V.p deprecated
+#' @param DTS.n deprecated
+#' @param CallFunction.s deprecated
+#' @return Function stops on errors.
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fCheckHHTimeSeries <- function(
-  ##description<<
-  ## Check half-hourly time series data
-  Time = Time.V.p              ##<< Time vector in POSIX format
-  , DTS = DTS.n                ##<< Number of daily time steps (24 or 48)
-  , CallFunction = if (!missing(CallFunction.s)) CallFunction.s else '' ##<< Name
-  ## of function called from
-  , Time.V.p          ##<< deprecated
-  , DTS.n             ##<< deprecated
-  , CallFunction.s    ##<< deprecated
+  Time = Time.V.p
+  , DTS = DTS.n
+  , CallFunction = if (!missing(CallFunction.s)) CallFunction.s else ''
+  , Time.V.p
+  , DTS.n
+  , CallFunction.s
 ) {
   varNamesDepr <- c("Time.V.p","DTS.n","CallFunction.s")
   varNamesNew <- c("Time","DTS","CallFunction")
@@ -304,51 +350,33 @@ fCheckHHTimeSeries <- function(
   if (length(iDepr)) warning(
     "Argument names ",varNamesDepr[iDepr]," have been deprecated."
     ," Please, use instead ", varNamesNew[iDepr])
-  ##author<< AMM
-  ##details<<
-  ## The number of steps per day can be 24 (hourly) or 48 (half-hourly).
   if (DTS != 24 && DTS != 48) stop(
     CallFunction, ':::fCheckHHTimeSeries::: Daily time step need to be '
     , 'hourly (24) or half-hourly (48). The following value is not valid: '
     , DTS, '!')
-  ##details<<
-  ## The time stamp needs to be provided in POSIX time format,
   if (!inherits(Time, 'POSIXt') ) stop(
     CallFunction, ':::fCheckHHTimeSeries::: Provided time stamp data not '
     , 'in POSIX time format!')
-  ##details<<
-  ## equidistant half-hours,
   NotDistHH.b <- as.numeric(Time[2:length(Time)]) -
     as.numeric(Time[1:(length(Time) - 1)]) != (24 / DTS * 60 * 60)
   NotDistHH.i <- sum(NotDistHH.b)
   if (NotDistHH.i > 0) stop(
     CallFunction, ':::fCheckHHTimeSeries::: Time stamp is not equidistant '
     , '(half-)hours in rows: ', paste(which(NotDistHH.b), collapse = ", "))
-  ##details<<
-  ## and stamped on the half hour.
   NotOnHH.i <- sum(as.numeric(Time) %% (24 / DTS * 60 * 60) != 0)
   if (NotOnHH.i > 0) stop(
     CallFunction, ':::fCheckHHTimeSeries::: Time step is not stamped at '
     , 'half-hours in rows: '
     , which(as.numeric(Time) %% (24 / DTS * 60 * 60) != 0))
-  ##details<<
-  ## The sEddyProc procedures require at least three months of data.
   if (length(Time) < (3 * 30 * DTS) ) stop(
     CallFunction, ':::fCheckHHTimeSeries::: Time series is shorter than '
     , '90 days (three months) of data: '
     , 3 * 30 - length(Time) / DTS, ' days missing!')
-  ##details<<
-  ## Full days of data are preferred: the total amount of data rows should be
-  ## a multiple of the daily time step, and
   Residual.i <- length(Time) %% DTS
   if (Residual.i != 0) warning(
     CallFunction, ':::fCheckHHTimeSeries::: Data not provided in full '
     , 'days (multiple of daily time step). One day only has '
     , Residual.i , ' (half-)hours!')
-  ##details<<
-  ## in accordance with FLUXNET standards, the dataset is spanning from the
-  ## end of the first (half-)hour (0:30 or 1:00, respectively) and
-  ## to midnight (0:00).
   if (DTS == 48 &&
       !(as.POSIXlt(Time[1])$hour == 0 &&
         as.POSIXlt(Time[1])$min == 30) )
@@ -368,24 +396,27 @@ fCheckHHTimeSeries <- function(
     warning(
       CallFunction, ':::fCheckHHTimeSeries::: The last time '
       , 'stamp is not midnight: 0:00!')
-  ##value<<
-  ## Function stops on errors.
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#' fFullYearTimeSteps
+#' Generate vector with (half-)hourly time steps of full year, stamped in the
+#' center of time unit
+#' @param Year.i Data frame to be converted
+#' @param DTS.n Daily time steps
+#' @param CallFunction.s Name of function called from
+#' @param tz timezone used to store the data. Advised to keep
+#' GMT to avoid daytime shifting issues
+#' @return Vector with time steps of full year in POSIX format
+#' @author AMM
+#' @noRd
 fFullYearTimeSteps <- function(
-  ##description<<
-  ## Generate vector with (half-)hourly time steps of full year, stamped in the
-  ## center of time unit
-  Year.i                ##<< Data frame to be converted
-  , DTS.n                ##<< Daily time steps
-  , CallFunction.s = ''    ##<< Name of function called from
+  Year.i
+  , DTS.n
+  , CallFunction.s = ''
   #TEST: Year.i <- 2008; DTS.n <- 48
-  , tz = 'GMT'				##<< timezone used to store the data. Advised to keep
-  ## GMT to avoid daytime shifting issues
+  , tz = 'GMT'
 )
-  ##author<<
-  ## AMM
 {
   if (DTS.n == 48) {
     TimeStart.n <- strptime(paste(Year.i, 1, 1, 0, 15, sep = '-'), format = '%Y-%m-%d-%H-%M', tz = tz)
@@ -400,33 +431,37 @@ fFullYearTimeSteps <- function(
   #Time.F.p <- data.frame(sDateTime = seq(TimeStart.n, TimeEnd.n, (24 / DTS.n * 60 * 60)))
   FullTime.V.p <- seq(TimeStart.n, TimeEnd.n, (24 / DTS.n * 60 * 60))
   FullTime.V.p
-  ##value<<
-  ## Vector with time steps of full year in POSIX format
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fExpandToFullYear
+#' Generate vector with (half-)hourly time steps of full year, stamped in
+#' the middle of time unit
+#' @details Function to expand vectors to full year, e.g. to plot in correct time format
+#' @param Time.V.p Time stamp in POSIX time format
+#' @param Data.V.n Data vector to be expanded
+#' @param Year.i Year (e.g. to plot)
+#' @param DTS.n Daily time steps
+#' @param CallFunction.s Name of function called from
+#' @param tz timezone used, advised to keep default
+#' @return Expanded time and data vector as data frame
+#' @author AMM
+#' @noRd
 fExpandToFullYear <- function(
-  ##description<<
-  ## Generate vector with (half-)hourly time steps of full year, stamped in
-  ## the middle of time unit
-  Time.V.p                    ##<< Time stamp in POSIX time format
-  , Data.V.n                   ##<< Data vector to be expanded
-  , Year.i                     ##<< Year (e.g. to plot)
-  , DTS.n                      ##<< Daily time steps
-  , CallFunction.s = ''          ##<< Name of function called from
+  Time.V.p
+  , Data.V.n
+  , Year.i
+  , DTS.n
+  , CallFunction.s = ''
   #TEST: Time.V.p <- sDATA$sDateTime; DTS.n <- 48
-  , tz = getTZone(Time.V.p)	  ##<< timezone used, advised to keep default
+  , tz = getTZone(Time.V.p)
 )
-##author<<
-## AMM
 {
   # Check if year within time span of data set
   if (sum(Year.i == as.numeric(format(Time.V.p, '%Y'))) == 0)
     stop(CallFunction.s, ':::fExpandToFullYear::: Year ', Year.i
          , ' not within time span of this dataset!')
-  ##details<<
-  ## Function to expand vectors to full year, e.g. to plot in correct time format
   SubCallFunc.s <- paste(CallFunction.s, 'fExpandToFullYear', sep = ':::')
   FullYear.V.p <- fFullYearTimeSteps(Year.i, DTS.n, SubCallFunc.s, tz = tz)
   TimeYear.V.p <- Time.V.p[(Year.i == as.numeric(format(Time.V.p, '%Y')))]
@@ -448,123 +483,124 @@ fExpandToFullYear <- function(
   attr(ExpData.F.n$Data, 'units') <- attr(Data.V.n, 'units')
 
   ExpData.F.n
-  ##value<<
-  ## Expanded time and data vector as data frame
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fGetBeginOfEddyPeriod
+#' Get the begin time of a half-hour period, that is denoted by its end time.
+#' @details The timestamp of an Eddy record denotes the end of a half-hour period.
+#' This function gets the time, half an hour before
+#' @param Time.V.p Time stamp in POSIXct time format
+#' @param DTS.n Daily time steps
+#' @return integer vector of length(Time.V.p): of times shifted by half an hour.
+#' @author TW
+#' @noRd
 fGetBeginOfEddyPeriod <- function(
-  ##description<<
-  ## Get the begin time of a half-hour period, that is denoted by its end time.
-  Time.V.p                    ##<< Time stamp in POSIXct time format
-  , DTS.n = 48L           ##<< Daily time steps
+  Time.V.p
+  , DTS.n = 48L
   #TEST: fGetBeginOfEddyPeriod(as.POSIXct(strptime(c("2015-01-01 00:00:00", "2015-01-01 00:30:00"), format = "%Y-%m-%d %H:%M:%S")) )
 )
-  ##author<<
-  ## TW
 {
-  ##details<<
-  ## The timestamp of an Eddy record denotes the end of a half-hour period.
-  ## This function gets the time, half an hour before
   #
   # substract halv hour, i.e. 1800seconds, to get start of period
   Time.V.p-as.integer(24L / DTS.n * 60L * 60L)
-  ##value<<
-  ## integer vector of length(Time.V.p): of times shifted by half an hour.
 }
 
+#' fGetEndOfEddyPeriod
+#' Get the end time of a half-hour period, that is denoted by its beginning time
+#' @param Time.V.p Time stamp in POSIXct time format
+#' @param DTS.n Daily time steps
+#' @return integer vector of length(Time.V.p): of times shifted by half an hour.
+#' @author TW
+#' @noRd
 fGetEndOfEddyPeriod <- function(
-  ##description<<
-  ## Get the end time of a half-hour period, that is denoted by its beginning time
-  Time.V.p                    ##<< Time stamp in POSIXct time format
-  , DTS.n = 48L           ##<< Daily time steps
+  Time.V.p
+  , DTS.n = 48L
   #TEST: fGetEndOfEddyPeriod(as.POSIXct(strptime(c("2014-12-31 23:00:00", "2014-12-31 23:30:00"), format = "%Y-%m-%d %H:%M:%S")) )
 )
-  ##author<<
-  ## TW
 {
   # add halv hour, i.e. period in seconds, to get start of period
   Time.V.p + as.integer(24L / DTS.n * 60L * 60L)
-  ##value<<
-  ## integer vector of length(Time.V.p): of times shifted by half an hour.
 }
 
+#' fGetYearOfEddyPeriod
+#' get the Year from a POSIXct, with new Year (1.1. 00:00) belongs to the old year.
+#' @details The timestamp of an Eddy record denotes the end of a half-hour period.
+#' If the end is NewYear, e.g. 1.1.2015 00:00) the half hour period is still in the old year.
+#' @param Time.V.p Time stamp in POSIXct time format
+#' @param DTS.n Daily time steps
+#' @return integer vector of length(Time.V.p): of calendar years
+#' @author TW
+#' @noRd
 fGetYearOfEddyPeriod <- function(
-  ##description<<
-  ## get the Year from a POSIXct, with new Year (1.1. 00:00) belongs to the old year.
-  Time.V.p                    ##<< Time stamp in POSIXct time format
-  , DTS.n = 48L           ##<< Daily time steps
+  Time.V.p
+  , DTS.n = 48L
   #TEST: fGetYearOfEddyPeriod(as.POSIXct(strptime(c("2015-01-01 00:00:00", "2015-01-01 00:30:00"), format = "%Y-%m-%d %H:%M:%S")) )
 )
-  ##author<<
-  ## TW
 {
-  ##details<<
-  ## The timestamp of an Eddy record denotes the end of a half-hour period.
-  ## If the end is NewYear, e.g. 1.1.2015 00:00) the half hour period is still in the old year.
   #
   year <- 1900L + as.POSIXlt(fGetBeginOfEddyPeriod(Time.V.p, DTS.n))$year
   year
-  ##value<<
-  ## integer vector of length(Time.V.p): of calendar years
 }
-
-
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Gap / NA conversion
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fConvertGapsToNA
+#' Converts all gap flags to NA
+#' @param Data.F Data frame to be converted
+#' @param GapFlag.n Flag value used for gaps, defaults to -9999.0
+#' @return Data frame with NAs instead of gaps.
+#' @author AMM
+#' @noRd
 fConvertGapsToNA <- function(
-  ##description<<
-  ## Converts all gap flags to NA
-  Data.F                ##<< Data frame to be converted
-  , GapFlag.n =-9999.0    ##<< Flag value used for gaps, defaults to -9999.0
+  Data.F
+  , GapFlag.n =-9999.0
   #TEST: Data.F <- ResultData.D
 )
-  ##author<<
-  ## AMM
 {
   Gaps.i <- sum(Data.F == GapFlag.n, na.rm = T)
   Data.F[Data.F == GapFlag.n] <- NA_real_
   message('Number of \'', GapFlag.n, '\' convertered to NA: ', Gaps.i)
 
   Data.F
-  ##value<<
-  ## Data frame with NAs instead of gaps.
 }
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fConvertNAsToGap
+#' Converts all NAs to gap flag
+#' @param Data.F Data frame to be converted
+#' @param GapFlag.n Flag value used for gaps, defaults to -9999.0
+#' @return Data frame with gap value instead of NAs.
+#' @author AMM
+#' @noRd
 fConvertNAsToGap <- function(
-  ##description<<
-  ## Converts all NAs to gap flag
-  Data.F ##<< Data frame to be converted
-  , GapFlag.n =-9999.0 ##<< Flag value used for gaps, defaults to -9999.0
+  Data.F
+  , GapFlag.n =-9999.0
   #TEST: Data.F <- ResultData.D
 )
-  ##author<<
-  ## AMM
 {
   Gaps.i <- sum(is.na(Data.F))
   Data.F[is.na(Data.F)] <- GapFlag.n
   message('Number of NA convertered to \'', GapFlag.n, '\': ', Gaps.i)
 
   Data.F
-  ##value<<
-  ## Data frame with gap value instead of NAs.
 }
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCalcLengthOfGaps
+#' Calculate length of gaps (with flag NA) in specified vector
+#' @param Data.V.n Numeric vector with gaps (missing values, NAs)
+#' @return An integer vector with length of gap since start of gap.
+#' @author AMM
+#' @noRd
 fCalcLengthOfGaps <- function(
-  ##description<<
-  ## Calculate length of gaps (with flag NA) in specified vector
-  Data.V.n              ##<< Numeric vector with gaps (missing values, NAs)
+  Data.V.n
 )
-  ##author<<
-  ## AMM
   # TEST: Data.V.n <- sDATA$NEE
 {
   Data.V.b <- is.na(Data.V.n)
@@ -574,17 +610,17 @@ fCalcLengthOfGaps <- function(
   LenGaps.V.n <- CumSum.V.n-cummax((!Data.V.b) * CumSum.V.n)
 
   LenGaps.V.n
-  ##value<<
-  ## An integer vector with length of gap since start of gap.
 }
 
+#' fInterpolateGaps
+#' Interpolate linearly between gaps, with constant values at beginning / end
+#' @param Data.V.n Numeric vector with gaps (missing values, NAs)
+#' @return Numeric with NAs linearly interpolated.
+#' @author AMM
+#' @noRd
 fInterpolateGaps <- function(
-  ##description<<
-  ## Interpolate linearly between gaps, with constant values at beginning / end
-  Data.V.n              ##<< Numeric vector with gaps (missing values, NAs)
+  Data.V.n
 )
-  ##author<<
-  ## AMM
   # TEST: Data.V.n <- sDATA$NEE
 {
   # Fill in both ends to have constant interpolation with first / last value
@@ -593,8 +629,6 @@ fInterpolateGaps <- function(
   # Linear interpolation between all points
   Filled.V.n <- approx(seq_along(Data.V.n)[!is.na(Data.V.n)], Data.V.n[!is.na(Data.V.n)], xout = seq_along(Data.V.n))$y
   Filled.V.n
-  ##value<<
-  ## Numeric with NAs linearly interpolated.
 }
 .tmp.f <- function(){
   # Nice plot to see interpolation
@@ -604,19 +638,25 @@ fInterpolateGaps <- function(
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' Check and set quality flag
+#'
+#' Generate new vector from data and quality flag column.
+#' @param Data.F Data frame
+#' @param Var.s Variable to be filtered
+#' @param QFVar.s Quality flag of variable to be filtered
+#' @param QFValue.n Numeric value of quality flag for _good_ data, other data is set to missing
+#' @param CallFunction.s Name of function called from
+#' @details Quality flag will be applied to variable - unless quality flag variables is called 'none' (dummy).
+#' @return Numeric vector with _good_ data.
+#' @author AMM
+#' @noRd
 fSetQF <- function(
-  ##title<<
-  ## Check and set quality flag
-  ##description<<
-  ## Generate new vector from data and quality flag column.
-  Data.F                ##<< Data frame
-  , Var.s                ##<< Variable to be filtered
-  , QFVar.s              ##<< Quality flag of variable to be filtered
-  , QFValue.n            ##<< Numeric value of quality flag for _good_ data, other data is set to missing
-  , CallFunction.s = ''    ##<< Name of function called from
+  Data.F
+  , Var.s
+  , QFVar.s
+  , QFValue.n
+  , CallFunction.s = ''
 )
-  ##author<<
-  ## AMM
   # TEST: Data.F <- EddyData.F; Var.s <- 'NEE'; QFVar.s <- 'QF'; QFValue.n <- 0; CallFunction.s = 'dummy'
 {
   # Check if specified columns exist and are numeric
@@ -624,8 +664,6 @@ fSetQF <- function(
   fCheckColNames(Data.F, c(Var.s, QFVar.s), SubCallFunc.s)
   fCheckColNum(Data.F, c(Var.s, QFVar.s), SubCallFunc.s)
 
-  ##details<<
-  ## Quality flag will be applied to variable - unless quality flag variables is called 'none' (dummy).
   if (QFVar.s != 'none') {
     # Check quality flag value
     if (fCheckValNum(QFValue.n) != T)
@@ -646,34 +684,42 @@ fSetQF <- function(
   } else { paste(Var.s, '.', QFVar.s, '_', round(QFValue.n, digits = 3), sep = '') }
 
   Var.V.n
-  ##value<<
-  ## Numeric vector with _good_ data.
 }
 
+#' fFilterAttr
+#' filter, i.e. subset rows, a data.frame with keeping attributes (e.g. units) of the columns
+#' @param x data frame to filter
+#' @param isFiltered.v boolean vector specifying which rows to keep
+#' @return \code{x[, isFiltered.v]} with column attributes preserved
+#' @noRd
 fFilterAttr <- function(
-  ### filter, i.e. subset rows, a data.frame with keeping attributes (e.g. units) of the columns
-  x				##<< data frame to filter
-  , isFiltered.v	##<< boolean vector specifying which rows to keep
+  x
+  , isFiltered.v
 ) {
   if (!is.data.frame(x)) stop("fFilterAttr error: expected first argument to be a data.frame, but was ", class(x))
   ans <- x[isFiltered.v, ]
   for (i in 1:ncol(x) ) {
     attributes(ans[[i]]) <- attributes(x[[i]])
   }
-  ##value<< \code{x[, isFiltered.v]} with column attributes preserved
   ans
 }
 
+#' fKeepColumnAttributes
+#'
+#' Copy column attributes after processing a data.frame
+#' @details The columns of the resulting data.frame that match a column name in x
+#' will get the same attributes as in x.
+#' @param x data.frame to be processed
+#' @param FUN \code{function(x::data.frame, ...) -> data.frame} to be applied
+#' @param ... additional arguments to FUN
+#' @return result of \code{function(x, ...)} with column attributes preserved
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 fKeepColumnAttributes <- function(
-  ### Copy column attributes after processing a data.frame
-  x,    ##<< data.frame to be processed
-  FUN,  ##<< \code{function(x::data.frame, ...) -> data.frame} to be applied
-  ...   ##<< additional arguments to FUN
+  x,
+  FUN,
+  ...
 ) {
-  ##details<<
-  ## The columns of the resulting data.frame that match a column name in x
-  ## will get the same attributes as in x.
   if (!is.data.frame(x)) stop(paste0(
     "fKeepColumnAttributes: expected first argument to be a data.frame, ",
     "but was ", class(x)))
@@ -681,15 +727,21 @@ fKeepColumnAttributes <- function(
   for (i in names(x) ) {
     if (!is.null(attributes(ans[[i]]))) attributes(ans[[i]]) <- attributes(x[[i]])
   }
-  ##value<< result of \code{function(x, ...)} with column attributes preserved
   ans
 }
 
 #---------------------------------------------
+#' detect runs of equal values
+#'
+#' @param x vector to check for runs
+#' @param minNRunLength minimum run length to report
+#' @return data.frame with columns
+#' \item{index}{starting index of runs}
+#' \item{nRep}{length of the run}
+#' @noRd
 .runLength <- function(
-  ### detect runs of equal values
-  x  ##<< vector to check for runs
-  , minNRunLength = 2 ##<< minimum run length to report
+  x
+  , minNRunLength = 2
 ){
   #TODO implement na.rm = TRUE to not interreput runs by NA
   # problems, with na.omit() indices are hard to transfer back
@@ -699,22 +751,28 @@ fKeepColumnAttributes <- function(
   rlc <- cumsum(rl) + 1 - rl
   iiRun <- which(rl >= minNRunLength)
   iRun <- rlc[iiRun]
-  ##value<< data.frame with columns
   data.frame(
-    index = iRun        ##<< starting index of runs
-    , nRep = rl[iiRun]  ##<< length of the run
+    index = iRun
+    , nRep = rl[iiRun]
   )
 }
 
-
+#' filterLongRunsInVector
+#'
+#' replace runs of numerically equal values by NA
+#' @param x vector in which to replace long runs
+#' @param minNRunLength minimum length of a run to replace.
+#' Defaults to 4 hours in half-hourly spaced data.
+#' @param replacement value replacing the original values in long run
+#' @param na.rm set to FALSE if NA values interrupt runs
+#' @return vector \code{x} with long runs replaced by NA
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 filterLongRunsInVector <- function(
-  ### replace runs of numerically equal values by NA
-  x  ##<< vector in which to replace long runs
-  , minNRunLength = 8 ##<< minimum length of a run to replace.
-  ## Defaults to 4 hours in half-hourly spaced data.
-  , replacement = NA  ##<< value replacing the original values in long run
-  , na.rm = TRUE      ##<< set to FALSE if NA values interrupt runs
+  x
+  , minNRunLength = 8
+  , replacement = NA
+  , na.rm = TRUE
 ){
   y <- if (isTRUE(na.rm)) x[!is.na(x)] else x
   if (!length(y)) return(x)
@@ -724,7 +782,6 @@ filterLongRunsInVector <- function(
     ind <- rl$index[iRow] - 1 + (1:rl$nRep[iRow])
     y[ind] <- replacement
   }
-  ##value<< vector \code{x} with long runs replaced by NA
   ans <- if (isTRUE(na.rm)) {
     ans <- x
     ans[!is.na(x)] <- y
@@ -733,31 +790,41 @@ filterLongRunsInVector <- function(
   ans
 }
 
+#' filterLongRuns
+#'
+#' replace runs, i.e sequences of numerically equal values, by NA
+#' @details Longer runs, i.e. sequences of numerically identical values,
+#' in a series of measurements hint to
+#' problems during a noisy measurement, e.g. by sensor malfunction due to
+#' freezing.
+#' This function, replaces such values in such runs to indicate missing values.
+#' @param data data.frame with columns to filter
+#' @param colNames string vector of names indicating which columns to filter
+#' @param ... further arguments to \code{\link{filterLongRunsInVector}}
+#' such as \code{minNRunLength}.
+#' @return data.frame \code{ans} with long runs in specified columns replaced by NA
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 filterLongRuns <- function(
-  ### replace runs, i.e sequences of numerically equal values, by NA
-  data  ##<< data.frame with columns to filter
-  , colNames  ##<< string vector of names indicating which columns to filter
-  , ...       ##<< further arguments to \code{\link{filterLongRunsInVector}}
-  ## such as \code{minNRunLength}.
+  data
+  , colNames
+  , ...
 ){
-  ##details<<
-  ## Longer runs, i.e. sequences of numerically identical values,
-  ## in a series of measurements hint to
-  ## problems during a noisy measurement, e.g. by sensor malfunction due to
-  ## freezing.
-  ## This function, replaces such values in such runs to indicate missing values.
   ans <- data %>% mutate_at( colNames, filterLongRunsInVector, ...)
-  ##value<< data.frame \code{ans} with long runs in specified columns replaced by NA
   ans
 }
 
+#' get day boundaries
+#'
+#' Return the first timestamp at (end_of_first_record_in_day) and the last at midnight
+#' @param dt vector of equidistant POSIXt timestamps with several records a day, usually 48
+#' @seealso \code{\link{help_DateTimes}}, \code{\link{filter_entire_days}}
+#'
+#' \code{\link{REddyProc-package}}
 #' @export
 get_day_boundaries <- function(
-    ### Return the first timestamp at (end_of_first_record_in_day) and the last at midnight
-    dt ##<< vector of equidistant POSIXt timestamps with several records a day, usually 48
+    dt
     ) {
-  ##seealso<< \code{\link{help_DateTimes}}, \code{\link{filter_entire_days}}
   #daily time steps
   DTS <- 24/as.numeric(difftime(dt[2],dt[1], units="hours"))
   dts_start = head(dt, DTS)
@@ -769,42 +836,52 @@ get_day_boundaries <- function(
   c(dt_daystart, dt_dayend)
 }
 
+#' filter entire days
+#'
+#' Omit records before the start of the first full day and the end of the last full day
+#' @details Column attributes such as 'units' are kept.
+#' @param df data.frame with column col_time of equidistant
+#' @param col_time Name of the column with the equidistant timesteps
+#' @seealso \code{\link{help_DateTimes}}, \code{\link{get_day_boundaries}}
+#' \code{\link{fKeepColumnAttributes}}
+#'
+#' \code{\link{REddyProc-package}}
 #' @export
 filter_entire_days <- function(
-  ### Omit records before the start of the first full day and the end of the last full day
-  df                       ##<< data.frame with column col_time of equidistant
-  , col_time = "DateTime"  ##<< Name of the column with the equidistant timesteps
+  df
+  , col_time = "DateTime"
 ) {
-  ##seealso<< \code{\link{help_DateTimes}}, \code{\link{get_day_boundaries}}
-  ## \code{\link{fKeepColumnAttributes}}
-  ##details<<
-  ## Column attributes such as 'units' are kept.
   daybounds = get_day_boundaries(df[[col_time]])
   fKeepColumnAttributes(df, function(df){
     df[between(df[[col_time]], daybounds[1], daybounds[2]),]
   })
 }
 
+#' filter years eop
+#'
+#' Subset data.frame to given years respecting the end-of-period convention
+#' @details The end-of-period (usually end-of-half-hour) convention
+#' in the Fluxnet community results in midnight
+#' and new-year being the last record of the previous day or the year respectively,
+#' although POSIXt function will report the next day or year respectively.
+#'
+#' Column attributes such as 'units' are kept.
+#' @param df data.frame with column col_time of equidistant
+#' @param years integer vector of years of the form \code{c(1998, 1998)}
+#' @param col_time Name of the column with the equidistant timesteps
+#' @seealso \code{\link{help_DateTimes}}, \code{\link{filter_entire_days}}
+#' \code{\link{fKeepColumnAttributes}}
+#'
+#' \code{\link{REddyProc-package}}
 #' @export
 filter_years_eop <- function(
-  ### Subset data.frame to given years respecting the end-of-period convention
-  df                       ##<< data.frame with column col_time of equidistant
-  , years                  ##<< integer vector of years of the form \code{c(1998, 1998)}
-  , col_time = "DateTime"  ##<< Name of the column with the equidistant timesteps
+  df
+  , years
+  , col_time = "DateTime"
 ) {
-  ##seealso<< \code{\link{help_DateTimes}}, \code{\link{filter_entire_days}}
-  ## \code{\link{fKeepColumnAttributes}}
-  ##details<<
-  ## The end-of-period (usually end-of-half-hour) convention
-  ## in the Fluxnet community results in midnight
-  ## and new-year being the last record of the previous day or the year respectively,
-  ## although POSIXt function will report the next day or year respectively.
-  ##
-  ## Column attributes such as 'units' are kept.
   # shift time-stamp by 1 minute to the past to move midnight to previous day
   fKeepColumnAttributes(df, function(df){
     df %>% filter((as.POSIXlt(.data[[col_time]]-1*60)$year+1900) %in% years)
   })
 }
-
 

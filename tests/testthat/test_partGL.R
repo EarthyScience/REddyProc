@@ -976,7 +976,7 @@ test_that("partitionNEEGL: missing sdNEE",{
 
 test_that("partitionNEEGL long gap",{
   skip_if_not_installed("mlegp")
-  skip("cannot repoduce SmoothTempSens failing")
+  skip("skip: cannot repoduce SmoothTempSens failing")
   dsNEE1 <- Example_DETha98_Filled
   # introduce a long four month gap
   bo <- dsNEE1$DoY >= 80 & dsNEE1$DoY <= 360
@@ -1043,7 +1043,7 @@ test_that("partitionNEETK",{
 })
 
 test_that("report missing VPD_f column in error",{
-  skip("only interactively test issue #34")
+  skip("skip: only interactively test issue #34")
   DETha98 <- fConvertTimeToPosix(Example_DETha98, 'YDH', Year = 'Year',
                                  Day = 'DoY', Hour = 'Hour')[-(2:4)]
   EProc <- sEddyProc$new('DE-Tha', DETha98,
@@ -1076,6 +1076,7 @@ test_that("no nighttime data",{
   EProc$sSetLocationInfo(LatDeg = 51.0, LongDeg = 13.6, TimeZoneHour = 1)
   EProc$sGLFluxPartition(controlGLPart = partGLControl(fixedTempSens = data.frame(
     E0 = 150, sdE0 = 50, RRef = 20)))
+  expect_equal("code ran", "code ran")
 })
 
 .test_sEddyProc_sGLFluxPartitionUStarScens <- function(){}

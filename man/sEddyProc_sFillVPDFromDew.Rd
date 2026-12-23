@@ -15,3 +15,6 @@ side effect of updated column VPDfromDew in class
 \description{
 of the data in the class function using \code{\link{estimate_vpd_from_dew}}.
 }
+\seealso{
+\code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+}

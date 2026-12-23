@@ -56,3 +56,6 @@ as in original file.
     )
   head(EProc$sExportData())
 }
+\seealso{
+\code{\link{REddyProc-package}}
+}

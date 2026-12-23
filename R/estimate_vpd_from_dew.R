@@ -5,6 +5,7 @@
 #' @param ... further arguments to \code{\link{estimate_vpd_from_dew}}
 #'
 #' @return side effect of updated column VPDfromDew in class
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
 #' @export
 sEddyProc_sFillVPDFromDew <- function(...){
   VPDfromDew <- cbind(.self$sDATA, select(.self$sTEMP, !"sDateTime")) %>%
@@ -23,7 +24,6 @@ sEddyProc_sFillVPDFromDew <- function(...){
 }
 sEddyProc$methods(sFillVPDFromDew =
                     sEddyProc_sFillVPDFromDew)
-
 
 #' Estimate VPD from assuming dewpoint at daily minimum temperature
 #'
@@ -47,6 +47,7 @@ sEddyProc$methods(sFillVPDFromDew =
 #'   VPD and Tair. If fraction is lower then a warning is thrown.
 #'
 #' @return numeric vector of length(nrow(data)) of estimated VPD
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 estimate_vpd_from_dew <- function(df, pNonMissing = 0.1){
   required_cols <- c("DateTime","VPD","Tair","Tair_f")
@@ -84,21 +85,27 @@ estimate_vpd_from_dew <- function(df, pNonMissing = 0.1){
   VPDfromDew = pmax(0,predict(lm1, df_f))
 }
 
+#' getCumDay
+#' get the cumulative day from a single equidistant time series
+#' @param dateHalfHour POSIXct vector, indicating the end a
+#' half-hour (00:30, 01:00, 01:30, ...)
+#' @return cumulative day starting
+#' @noRd
 getCumDay <- function(
-  ### get the cumulative day from a single equidistant time series
-  dateHalfHour  ##<< POSIXct vector, indicating the end a
-  ## half-hour (00:30, 01:00, 01:30, ...)
+  dateHalfHour
 ){
-  ##value<< cumulative day starting
   cumDay <- cumsum(c(FALSE,diff(as.POSIXlt(dateHalfHour - 15L*60L)$yday) != 0))
 }
+#' getHalfHourOfDay
+#' get the half-Hour within one day
+#' @param dateHalfHour POSIXct vector, indicating the end
+#' a half-hour (00:30, 01:00, 01:30, ...)
+#' @return 00:30 -> 1, 01:00 -> 2, ... , 23:30 -> 47, 00:00 -> 48
+#' @noRd
 getHalfHourOfDay <- function(
-  ### get the half-Hour within one day
-  dateHalfHour  ##<< POSIXct vector, indicating the end
-  ## a half-hour (00:30, 01:00, 01:30, ...)
+  dateHalfHour
 ){
   hour <- as.POSIXlt(dateHalfHour - 15L*60L)$hour
   min <- as.POSIXlt(dateHalfHour - 30L*60L)$min
-  ##value<< 00:30 -> 1, 01:00 -> 2, ... , 23:30 -> 47, 00:00 -> 48
   hour*2L + min/30L + 1L
 }

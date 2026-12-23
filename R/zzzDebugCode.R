@@ -29,8 +29,10 @@ if (getRversion() >= "2.15.1") {
 sID <- sDATA <- sINFO <- sLOCATION <- sTEMP <- sUSTAR_DETAILS <- sUSTAR <- sUSTAR_SCEN <-
   "globalsREddyProcDummyToSatisfyRCMDcheck"
 
+#' .genDeprecatedCheckCode
+#' generate expanded working code for map_lgl(varNamesDepr, missing)
+#' @noRd
 .genDeprecatedCheckCode <- function(
-  ### generate expanded working code for map_lgl(varNamesDepr, missing)
   varNamesDepr
 ){
   #from twDev

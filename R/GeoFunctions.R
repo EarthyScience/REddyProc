@@ -3,19 +3,23 @@
 #+++ Dependencies: fCheckOutsideRange() in DataFunctions.R
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Unit conversions
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fConvertCtoK
+#'
+#' Convert degree Celsius to degree Kelvin
+#' @param Celsius Data vector in Celsius (degC)
+#' @param Celsius.V.n deprecated way of specifying Celsius
+#' @return Data vector in temperature Kelvin (Temp_K, degK)
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fConvertCtoK <- function(
-  ##description<<
-  ## Convert degree Celsius to degree Kelvin
-  Celsius = Celsius.V.n      ##<< Data vector in Celsius (degC)
-  , Celsius.V.n            ##<< deprecated way of specifying Celsius
+  Celsius = Celsius.V.n
+  , Celsius.V.n
 ) {
-  ##author<< AMM
   if (!missing(Celsius.V.n)) warning(
     "fConvertCtoK: argument name Celsius.V.n is deprecated, use instead Celsius.")
   fCheckOutsideRange(
@@ -24,17 +28,20 @@ fConvertCtoK <- function(
   attr(Kelvin, 'varnames') <- 'Temp_K'
   attr(Kelvin, 'units') <- 'degK'
   return(Kelvin)
-  ##value<<
-  ## Data vector in temperature Kelvin (Temp_K, degK)
 }
 
+#' fConvertKtoC
+#'
+#' Convert degree Kelvin to degree Celsius
+#' @param Kelvin Data vector in Kelvin (degK)
+#' @param Kelvin.V.n deprecated, use Kelvin instead
+#' @return Data vector in temperature Celsius (Temp_C, degC)
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fConvertKtoC <- function(
-  ##description<<
-  ## Convert degree Kelvin to degree Celsius
-  Kelvin = Kelvin.V.n            ##<< Data vector in Kelvin (degK)
-  , Kelvin.V.n            ##<< deprecated, use Kelvin instead
-  ##author<< AMM
+  Kelvin = Kelvin.V.n
+  , Kelvin.V.n
 ) {
   if (!missing(Kelvin.V.n)) warning(
     "fConvertKtoC: argument name Kelvin.V.n is deprecated, use instead Kelvin.")
@@ -43,18 +50,21 @@ fConvertKtoC <- function(
   attr(Celsius, 'varnames') <- 'Temp_C'
   attr(Celsius, 'units') <- 'degC'
   return(Celsius)
-  ##value<<
-  ## Data vector in temperature Celsius (Temp_C, degC)
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fConvertVisibleWm2toPhotons
+#'
+#' Convert units of visible radiation from irradiance to photons flux
+#' @param Wm2 Data vector in units of irradiance (W m-2)
+#' @param Wm2.V.n deprecated
+#' @return Data vector in units of photons flux (PPFD, umol photons m-2 s-1)
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 fConvertVisibleWm2toPhotons <- function(
-  ##description<<
-  ## Convert units of visible radiation from irradiance to photons flux
-  Wm2 = Wm2.V.n               ##<< Data vector in units of irradiance (W m-2)
-  , Wm2.V.n               ##<< deprecated
+  Wm2 = Wm2.V.n
+  , Wm2.V.n
 ) {
   if (!missing(Wm2.V.n)) warning(
     "fConvertVisibleWm2toPhotons: argument name Wm2.V.n is deprecated, use instead Wm2.")
@@ -64,17 +74,20 @@ fConvertVisibleWm2toPhotons <- function(
   attr(Photons.V.n, 'varnames') <- 'PPFD'
   attr(Photons.V.n, 'units') <- 'umol_m-2_s-1'
   return(Photons.V.n)
-  ##value<<
-  ## Data vector in units of photons flux (PPFD, umol photons m-2 s-1)
 }
 
+#' fConvertGlobalToVisible
+#'
+#' Partition global (solar) radiation into only visible (the rest is UV and infrared)
+#' @param Global Data vector of global radiation (W m-2)
+#' @param Global.V.n deprecated
+#' @return Data vector of visible part of solar radiation (VisRad, W m-2)
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fConvertGlobalToVisible <- function(
-  ##description<<
-  ## Partition global (solar) radiation into only visible (the rest is UV and infrared)
-  Global = Global.V.n            ##<< Data vector of global radiation (W m-2)
-  , Global.V.n            ##<< deprecated
-  ##author<< AMM
+  Global = Global.V.n
+  , Global.V.n
 ) {
   if (!missing(Global.V.n)) warning(
     "fConvertGlobalToVisible: argument name Global.V.n is deprecated, use instead Global")
@@ -83,23 +96,28 @@ fConvertGlobalToVisible <- function(
   attr(Vis.V.n, 'varnames') <- 'VisRad'
   attr(Vis.V.n, 'units') <- 'W_m-2'
   return(Vis.V.n)
-  ##value<<
-  ## Data vector of visible part of solar radiation (VisRad, W m-2)
 }
-
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Latent variable calculations
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCalcVPDfromRHandTair
+#'
+#' Calculate VPD from rH and Tair
+#' @param rH Data vector of relative humidity (rH, \%)
+#' @param Tair Data vector of air temperature (Tair, degC)
+#' @param RH.V.n deprecated
+#' @param Tair.V.n deprecated
+#' @return Data vector of vapour pressure deficit (VPD, hPa (mbar))
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fCalcVPDfromRHandTair <- function(
-  ### Calculate VPD from rH and Tair
-  rH = RH.V.n         ##<< Data vector of relative humidity (rH, %)
-  , Tair = Tair.V.n   ##<< Data vector of air temperature (Tair, degC)
-  , RH.V.n                ##<< deprecated
-  , Tair.V.n              ##<< deprecated
-  ##author<< AMM
+  rH = RH.V.n
+  , Tair = Tair.V.n
+  , RH.V.n
+  , Tair.V.n
 ) {
   varNamesDepr <- c("RH.V.n","Tair.V.n")
   varNamesNew <- c("rh","Tair")
@@ -119,19 +137,22 @@ fCalcVPDfromRHandTair <- function(
   attr(VPD.V.n, 'varnames') <- 'VPD'
   attr(VPD.V.n, 'units') <- 'hPa'
   return(VPD.V.n)
-  ##value<<
-  ## Data vector of vapour pressure deficit (VPD, hPa (mbar))
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCalcSVPfromTair
+#'
+#' Calculate SVP (of water) from Tair
+#' @param Tair Data vector of air temperature (Tair, degC)
+#' @param Tair.V.n deprecated
+#' @return Data vector of saturation vapor pressure (SVP, hPa (mbar))
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fCalcSVPfromTair <- function(
-  ##description<<
-  ## Calculate SVP (of water) from Tair
-  Tair = Tair.V.n  ##<< Data vector of air temperature (Tair, degC)
-  , Tair.V.n       ##<< deprecated
-  ##author<< AMM
+  Tair = Tair.V.n
+  , Tair.V.n
 ) {
   if (!missing(Tair.V.n)) warning(
     "fCalcSVPfromTair: argument name Tair.V.n is deprecated, use instead Tair.")
@@ -142,21 +163,26 @@ fCalcSVPfromTair <- function(
   attr(SVP.V.n, 'varnames') <- 'SVP'
   attr(SVP.V.n, 'units') <- 'hPa'
   return(SVP.V.n)
-  ##value<<
-  ## Data vector of saturation vapor pressure (SVP, hPa (mbar))
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCalcAVPfromVMFandPress
+#'
+#' Calculate AVP from VMF and Press
+#' @param VMF Vapor mole fraction (VMF, mol / mol)
+#' @param Press Atmospheric pressure (Press, hPa)
+#' @param VMF.V.n deprecated
+#' @param Press.V.n deprecated
+#' @return Data vector of actual vapor pressure (AVP, hPa (mbar))
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fCalcAVPfromVMFandPress <- function(
-  ##description<<
-  ## Calculate AVP from VMF and Press
-  VMF = VMF.V.n           ##<< Vapor mole fraction (VMF, mol / mol)
-  , Press = Press.V.n     ##<< Atmospheric pressure (Press, hPa)
-  , VMF.V.n               ##<< deprecated
-  , Press.V.n             ##<< deprecated
-  ##author<< AMM
+  VMF = VMF.V.n
+  , Press = Press.V.n
+  , VMF.V.n
+  , Press.V.n
 ) {
   varNamesDepr <- c("VMF.V.n","Press.V.n")
   varNamesNew <- c("VMF","Press")
@@ -169,21 +195,26 @@ fCalcAVPfromVMFandPress <- function(
   attr(AVP, 'varnames') <- 'AVP'
   attr(AVP, 'units') <- 'hPa'
   return(AVP)
-  ##value<<
-  ## Data vector of actual vapor pressure (AVP, hPa (mbar))
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCalcRHfromAVPandTair
+#'
+#' Calculate relative humidity from actual vapour pressure and air temperature
+#' @param AVP Data vector of actual vapour pressure (AVP, hPa (mbar))
+#' @param Tair Data vector of air temperature (Tair, degC)
+#' @param AVP.V.n Data vector of actual vapour pressure (AVP, hPa (mbar))
+#' @param Tair.V.n Data vector of air temperature (Tair, degC)
+#' @return Data vector of relative humidity (rH, \%)
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fCalcRHfromAVPandTair <- function(
-  ##description<<
-  ## Calculate relative humidity from actual vapour pressure and air temperature
-  AVP = AVP.V.n               ##<< Data vector of actual vapour pressure (AVP, hPa (mbar))
-  , Tair = Tair.V.n             ##<< Data vector of air temperature (Tair, degC)
-  , AVP.V.n               ##<< Data vector of actual vapour pressure (AVP, hPa (mbar))
-  , Tair.V.n             ##<< Data vector of air temperature (Tair, degC)
-  ##author<< AMM
+  AVP = AVP.V.n
+  , Tair = Tair.V.n
+  , AVP.V.n
+  , Tair.V.n
 ) {
   varNamesDepr <- c("AVP.V.n","Tair.V.n")
   varNamesNew <- c("AVP","Tair")
@@ -200,21 +231,26 @@ fCalcRHfromAVPandTair <- function(
   attr(rH, 'varnames') <- 'rH'
   attr(rH, 'units') <- '%'
   return(rH)
-  ##value<<
-  ## Data vector of relative humidity (rH, %)
 }
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCalcETfromLE
+#'
+#' Calculate ET from LE and Tair
+#' @param LE Data vector of latent heat (LE, W m-2)
+#' @param Tair Data vector of air temperature (Tair, degC)
+#' @param LE.V.n deprecated
+#' @param Tair.V.n deprecated
+#' @return Data vector of evapotranspiration (ET, mmol H20 m-2 s-1)
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fCalcETfromLE <- function(
-  ##description<<
-  ## Calculate ET from LE and Tair
-  LE = LE.V.n             ##<< Data vector of latent heat (LE, W m-2)
-  , Tair = Tair.V.n       ##<< Data vector of air temperature (Tair, degC)
-  , LE.V.n                ##<< deprecated
-  , Tair.V.n              ##<< deprecated
-  ##author<< AMM
+  LE = LE.V.n
+  , Tair = Tair.V.n
+  , LE.V.n
+  , Tair.V.n
 ) {
   varNamesDepr <- c("LE.V.n","Tair.V.n")
   varNamesNew <- c("LE","Tair")
@@ -228,36 +264,48 @@ fCalcETfromLE <- function(
   attr(ET.V.n, 'varnames') <- 'ET'
   attr(ET.V.n, 'units') <- 'mmol_m-2_s-1'
   return(ET.V.n)
-  ##value<<
-  ## Data vector of evapotranspiration (ET, mmol H20 m-2 s-1)
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' Temperature dependence of soil respiration
+#'
+#' Temperature dependence of soil respiration after Equation 11 in Lloyd & Taylor (1994)
+#' @param RRef Respiration rate at reference temperature
+#' @param E0 Temperature sensitivity ("activation energy")
+#' in Kelvin (degK)
+#' @param TSoil Soil temperature in Kelvin (degK)
+#' @param TRef Reference
+#' temperature of 10 degC in Kelvin (degK)
+#' @param T0 Regression
+#' temperature as fitted by LloydTaylor (1994) in Kelvin (degK)
+#' @param R_ref.n deprecated way to specify RRef
+#' @param E_0.n deprecated way to specify E0
+#' @param Tsoil.n deprecated way to specify Tsoil
+#' @param T_ref.n deprecated way to specify TRef
+#' @param T_0.n deprecated way to specify T0
+#' @return Data vector of soil respiration rate (R, umol CO2 m-2 s-1)
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
+#' reference<<
+#' Lloyd J, Taylor JA (1994) On the temperature dependence of soil respiration.
+#' Functional Ecology, 8, 315-323.
+#' @examples
+#'   T <- c(-10:30)
+#'   resp <- fLloydTaylor(10, 330, T + 273.15)
+#' plot(resp ~ T)
 #' @export
 fLloydTaylor <- function(
-  ##title<<
-  ## Temperature dependence of soil respiration
-  ##description<<
-  ## Temperature dependence of soil respiration after Equation 11 in Lloyd & Taylor (1994)
-  RRef = R_ref.n          ##<< Respiration rate at reference temperature
-  , E0 = E_0.n            ##<< Temperature sensitivity ("activation energy")
-  ## in Kelvin (degK)
-  , TSoil = Tsoil.n       ##<< Soil temperature in Kelvin (degK)
-  , TRef = if (missing(T_ref.n)) 273.15 + 10 else T_ref.n ##<< Reference
-  ## temperature of 10 degC in Kelvin (degK)
-  , T0 = if (missing(T_0.n)) 227.13 else T_0.n        ##<< Regression
-  ## temperature as fitted by LloydTaylor (1994) in Kelvin (degK)
-  , R_ref.n    ##<< deprecated way to specify RRef
-  , E_0.n      ##<< deprecated way to specify E0
-  , Tsoil.n    ##<< deprecated way to specify Tsoil
-  , T_ref.n    ##<< deprecated way to specify TRef
-  , T_0.n      ##<< deprecated way to specify T0
-  ##author<<
-  ## AMM
-  ##reference<<
-  ## Lloyd J, Taylor JA (1994) On the temperature dependence of soil respiration.
-  ## Functional Ecology, 8, 315-323.
+  RRef = R_ref.n
+  , E0 = E_0.n
+  , TSoil = Tsoil.n
+  , TRef = if (missing(T_ref.n)) 273.15 + 10 else T_ref.n
+  , T0 = if (missing(T_0.n)) 227.13 else T_0.n
+  , R_ref.n
+  , E_0.n
+  , Tsoil.n
+  , T_ref.n
+  , T_0.n
 ) {
   varNamesDepr <- c(
     "R_ref.n","E_0.n","Tsoil.n","T_ref.n","T_0.n")
@@ -273,15 +321,7 @@ fLloydTaylor <- function(
   attr(R, 'varnames') <- 'R'
   attr(R, 'units') <- 'umol_m-2_s-1'
   return(R)
-  ##value<<
-  ## Data vector of soil respiration rate (R, umol CO2 m-2 s-1)
 }
-attr(fLloydTaylor, "ex") <- function() {
-  T <- c(-10:30)
-  resp <- fLloydTaylor(10, 330, T + 273.15)
-	plot(resp ~ T)
-}
-
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Solar radiation properties
@@ -406,15 +446,19 @@ attr(fLloydTaylor, "ex") <- function() {
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCalcExtRadiation
+#'
+#' Calculate the extraterrestrial solar radiation with the
+#' eccentricity correction
+#' @param DoY Data vector with day of year (DoY)
+#' @param DoY.V.n deprecated, use DoY
+#' @return Data vector of extraterrestrial radiation (ExtRad, W_m-2)
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 fCalcExtRadiation <- function(
-  ##description<<
-  ## Calculate the extraterrestrial solar radiation with the
-  ## eccentricity correction
-  DoY = DoY.V.n       ##<< Data vector with day of year (DoY)
-  , DoY.V.n           ##<< deprecated, use DoY
-  ##author<<
-  ## AMM
+  DoY = DoY.V.n
+  , DoY.V.n
 ) {
   if (!missing(DoY.V.n)) warning(
     "Argument name 'DoY.V.n' is deprecated. Use instead DoY")
@@ -434,33 +478,56 @@ fCalcExtRadiation <- function(
   attr(ExtRadiation.V.n, 'varnames') <- 'ExtRad'
   attr(ExtRadiation.V.n, 'units') <- 'W_m-2'
   ExtRadiation.V.n
-  ##value<<
-  ## Data vector of extraterrestrial radiation (ExtRad, W_m-2)
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCalcPotRadiation
+#'
+#' Calculate the potential radiation
+#' @param DoY Data vector with day of year (DoY), same length as Hour or length 1
+#' @param Hour Data vector with time as decimal hour of local time zone
+#' @param LatDeg Latitude in (decimal) degrees
+#' @param LongDeg Longitude in (decimal) degrees
+#' @param TimeZone Time zone (in hours)
+#' @param useSolartime by default corrects hour (given in local winter time)
+#' for latitude to solar time
+#' (where noon is exactly at 12:00). Set this to FALSE to directly use local winter time
+#' @param DoY.V.n deprecated
+#' @param Hour.V.n deprecated
+#' @param Lat_deg.n deprecated
+#' @param Long_deg.n deprecated
+#' @param TimeZone_h.n deprecated
+#' @param useSolartime.b deprecated
+#' @return Data vector of potential radiation (PotRad, W_m-2)
+#' @seealso \code{\link{REddyProc-package}}
+#' @author AMM
+#' @examples
+#' hour <- seq(8, 16, by = 0.1)
+#' potRadSolar <- fCalcPotRadiation(160, hour, 39.94, -5.77, TimeZone = +1)
+#' potRadLocal <- fCalcPotRadiation(160, hour, 39.94, -5.77, TimeZone = +1
+#' 	  , useSolartime = FALSE)
+#' plot(potRadSolar ~ hour, type = 'l')
+#' abline(v = 13, lty = "dotted")
+#' lines(potRadLocal ~  hour, col = "blue")
+#' abline(v = 12, col = "blue", lty = "dotted")
+#' legend("bottomright", legend = c("solar time", "local winter time")
+#' 	, col = c("black", "blue"), inset = 0.05, lty = 1)
 #' @export
 #' @importFrom solartime computeSunPositionDoyHour
 fCalcPotRadiation <- function(
-  ##description<<
-  ## Calculate the potential radiation
-  DoY = DoY.V.n             ##<< Data vector with day of year (DoY), same length as Hour or length 1
-  , Hour = Hour.V.n           ##<< Data vector with time as decimal hour of local time zone
-  , LatDeg = Lat_deg.n          ##<< Latitude in (decimal) degrees
-  , LongDeg = Long_deg.n         ##<< Longitude in (decimal) degrees
-  , TimeZone = TimeZone_h.n       ##<< Time zone (in hours)
-  , useSolartime = TRUE	##<< by default corrects hour (given in local winter time)
-  ##  for latitude to solar time
-  ## (where noon is exactly at 12:00). Set this to FALSE to directly use local winter time
-  , DoY.V.n            ##<< deprecated
-  , Hour.V.n           ##<< deprecated
-  , Lat_deg.n          ##<< deprecated
-  , Long_deg.n         ##<< deprecated
-  , TimeZone_h.n       ##<< deprecated
-  , useSolartime.b = TRUE	##<< deprecated
-  ##author<<
-  ## AMM
+  DoY = DoY.V.n
+  , Hour = Hour.V.n
+  , LatDeg = Lat_deg.n
+  , LongDeg = Long_deg.n
+  , TimeZone = TimeZone_h.n
+  , useSolartime = TRUE
+  , DoY.V.n
+  , Hour.V.n
+  , Lat_deg.n
+  , Long_deg.n
+  , TimeZone_h.n
+  , useSolartime.b = TRUE
   #For testing PotRadiation(julday, hour)
 ) {
   if (!missing(useSolartime.b)) useSolartime <- useSolartime.b
@@ -487,18 +554,4 @@ fCalcPotRadiation <- function(
   attr(PotRadiation, 'varnames') <- 'PotRad'
   attr(PotRadiation, 'units') <- attr(ExtRadiation, 'units')
   PotRadiation
-  ##value<<
-  ## Data vector of potential radiation (PotRad, W_m-2)
-}
-attr(fCalcPotRadiation, "ex") <- function() {
-	hour <- seq(8, 16, by = 0.1)
-	potRadSolar <- fCalcPotRadiation(160, hour, 39.94, -5.77, TimeZone = +1)
-	potRadLocal <- fCalcPotRadiation(160, hour, 39.94, -5.77, TimeZone = +1
-		  , useSolartime = FALSE)
-	plot(potRadSolar ~ hour, type = 'l')
-	abline(v = 13, lty = "dotted")
-	lines(potRadLocal ~  hour, col = "blue")
-	abline(v = 12, col = "blue", lty = "dotted")
-	legend("bottomright", legend = c("solar time", "local winter time")
-		, col = c("black", "blue"), inset = 0.05, lty = 1)
 }

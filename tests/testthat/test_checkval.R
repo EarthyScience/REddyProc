@@ -5,6 +5,7 @@ df <- data.frame(id = c("a1","a2","a3"), numval = c(4,NA,8))
 
 test_that("fCheckColNum good case",{
   REddyProc:::fCheckColNum(df, "numval", "test_fCheckColNum")
+  expect_equal("code ran", "code ran")
 })
 
 test_that("fCheckColNum bad case",{
@@ -25,10 +26,12 @@ test_that("fCheckColNum testing non-existing column",{
 test_that("fCheckColNum none dummy column",{
   # columne 'none' is not tested
   REddyProc:::fCheckColNum(df, c("numval","none"), "test_fCheckColNum")
+  expect_equal("code ran", "code ran")
 })
 
 test_that("fCheckColNum zero-length vector",{
   REddyProc:::fCheckColNum(df, c(), "test_fCheckColNum")
+  expect_equal("code ran", "code ran")
 })
 
 test_that("fKeepColumnAttributes",{

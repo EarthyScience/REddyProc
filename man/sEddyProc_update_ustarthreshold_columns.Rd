@@ -14,4 +14,6 @@ Add columns reporting the uStar threshold for each scenario to sDATA
 }
 \seealso{
 \code{\link{sEddyProc_sGetUstarScenarios}}
+
+\code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
 }

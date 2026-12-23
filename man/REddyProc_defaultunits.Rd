@@ -15,3 +15,6 @@ string vector with units, NA for non-standard variables.
 \description{
 Get the default units for given variables
 }
+\seealso{
+\code{\link{REddyProc-package}}
+}

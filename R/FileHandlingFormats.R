@@ -1,21 +1,28 @@
 # Convenence functions to read standard datasets
 # Will reduce support work with people redoing this.
 
+#' fLoadEuroFlux16
+#'
+#' reads a sequence of annual files in the format of Europe-fluxdata 2016
+#' @details The filenames should correspond to the pattern <sitename>_<YYYY>_. * .txt
+#' And hold columns c("Month", "Day", "Hour", "NEE_st", "qf_NEE_st", "ustar", "Ta", 'Rg').
+#' By default only those columns are read and reported only
+#' c("DateTime", "NEE", "Ustar", "Tair", "Rg", "qf_NEE_st" (Note the renaming).
+#' NEE is set to NA for all values with "qf_NEE_st != 0.
+#' Values  of -9999.0 are replaced by NA
+#' @param siteName scalar string: the name of the site, i.e. start of the filename before _<year>_
+#' @param dirName scalar string: the directory where the files reside
+#' @param additionalColumnNames character vector: column names to read in addition to c("Month", "Day", "Hour", "NEE_st", "qf_NEE_st", "ustar", "Ta", 'Rg')
+#' @seealso \code{\link{help_export}}
+#'
+#' \code{\link{REddyProc-package}}
+#' @author TW
 #' @export
 fLoadEuroFlux16 <- function(
-	### reads a sequence of annual files in the format of Europe-fluxdata 2016
-	siteName		##<< scalar string: the name of the site, i.e. start of the filename before _<year>_
-	, dirName = ''	##<< scalar string: the directory where the files reside
-	, additionalColumnNames = character(0)	##<< character vector: column names to read in addition to c("Month", "Day", "Hour", "NEE_st", "qf_NEE_st", "ustar", "Ta", 'Rg')
+	siteName
+	, dirName = ''
+	, additionalColumnNames = character(0)
 ) {
-	##author<< TW
-  ##seealso<< \code{\link{help_export}}
-  ##details<< The filenames should correspond to the pattern <sitename>_<YYYY>_. * .txt
-	## And hold columns c("Month", "Day", "Hour", "NEE_st", "qf_NEE_st", "ustar", "Ta", 'Rg').
-	## By default only those columns are read and reported only
-	## c("DateTime", "NEE", "Ustar", "Tair", "Rg", "qf_NEE_st" (Note the renaming).
-	## NEE is set to NA for all values with "qf_NEE_st != 0.
-	## Values  of -9999.0 are replaced by NA
 	#
 	filenamePattern <- paste(siteName, ". +\\.txt$", sep = "")
 	fileNames <- dir(dirName, filenamePattern)
@@ -46,7 +53,6 @@ fLoadEuroFlux16 <- function(
 	ans
 }
 
-
 #' Read a file in the format of Fluxnet 2015 release
 #'
 #' Assigns default units to the columns and keeps variable name attributes
@@ -59,6 +65,7 @@ fLoadEuroFlux16 <- function(
 #' @param colname_NEE name (scalar string) of column that reports NEE observations
 #' @param ... further arguments to \code{\link[readr]{read_csv}}
 #'
+#' @seealso \code{\link{REddyProc-package}}
 #' @examples
 #'   ds_fn15 <- Example_DETha98 %>%
 #'      fConvertTimeToPosix('YDH',Year = 'Year',Day = 'DoY', Hour = 'Hour') %>%
@@ -162,6 +169,7 @@ fLoadFluxnet15 <- function(file_path, additional_columns = character(0),
 #' @param colname_NEE name (scalar string) of column that reports NEE observations
 #' @return data.frame with additional columns 'DateTime', 'NEE','Ustar' and
 #'   'Rg','Tair','Tsoil' if columns 'SW_IN','TA', or 'TS' are present respectively
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 read_from_fluxnet15 <- function(ds, colname_NEE = "NEE"){
   ustar_qc <- if (
@@ -179,8 +187,6 @@ read_from_fluxnet15 <- function(ds, colname_NEE = "NEE"){
   ds_eproc
 }
 
-
-
 #' extract processing results with columns corresponding to Fluxnet15 release
 #'
 #' extract processing results with columns corresponding to Fluxnet15 release
@@ -192,6 +198,7 @@ read_from_fluxnet15 <- function(ds, colname_NEE = "NEE"){
 #'
 #' @return data.frame with columns names of Fluxnet15. Timestamps are
 #'   in ISO string format \code{\link{POSIXctToBerkeleyJulianDate}}
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 extract_FN15 <- function(EProc = .self, is_export_nonfilled = TRUE, keep_other_cols = FALSE) {
   input <- bind_cols(EProc$sDATA, select(EProc$sTEMP, -1L))
@@ -222,9 +229,7 @@ extract_FN15 <- function(EProc = .self, is_export_nonfilled = TRUE, keep_other_c
     #better add fqc for all ustar "^NEE_U50_fqc$", "NEE_VUT_USTAR50_QC", "NEE", "",
     "^NEE_U50_fsd$", "NEE_VUT_USTAR50_RANDUNC", "NEE", "",
     "^NEE_U50_fnum$", "NEE_VUT_USTAR50_RANDUNC_N", "NEE", "",
-    "^FP_qc$", "GPP_DT_U50_QC", "GPP", ""		##<< quality flag: 0: good parameter fit,
-    ## 1: some parameters out of range, required refit,
-    ## 2: next parameter estimate is more than two weeks away
+    "^FP_qc$", "GPP_DT_U50_QC", "GPP", ""
   )
   output_ustar <- replace_patterns_uStar %>% pmap(replaceFun) %>% bind_cols()
   if (!ncol(output_ustar)) output_ustar <- NULL
@@ -270,6 +275,8 @@ extract_FN15 <- function(EProc = .self, is_export_nonfilled = TRUE, keep_other_c
 #'
 #' @seealso \code{\link{read_from_ameriflux22}} \code{\link{help_export}}
 #'
+#'
+#' \code{\link{REddyProc-package}}
 #' @export
 fLoadAmeriflux22 <- function(file_path, ...) {
   col <- col_standard <- cols_only(
@@ -298,6 +305,7 @@ fLoadAmeriflux22 <- function(file_path, ...) {
 #' @return Data.Frame with columns
 #'   DateTime, NEE,	Rg,	Tair,	rH,	VPD, Ustar, LE, H
 #'
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 read_from_ameriflux22 <- function(df){
   ds_eproc <- df %>% mutate(
@@ -313,24 +321,30 @@ read_from_ameriflux22 <- function(df){
     set_varunit_attributes(varnames, units)
 }
 
+#' fWriteFrench23
+#'
+#' Write data frame to ASCII comma-separated text file
+#' @details Writes data.frame as comma-separated file after two header rows.
+#'
+#' The first header row contains the column names, and the second units.
+#'
+#' Spaces in column names are replaced by underscore and \% is replaced by
+#' the word percent.
+#' @param data Data frame to be exported, with unit attributes attached to columns
+#' @param filename (string)  name (including path) of the output file
+#' @param isSplitDatetime set to TRUE to create columns Year, DoY and Hour
+#' @param digits (integer) number of digits, i.e. precision, for numeric values
+#' @seealso \code{\link{fWriteDataframeToFile}}
+#'
+#' \code{\link{REddyProc-package}}
+#' @author TW
 #' @export
 fWriteFrench23 <- function(
-    ##description<<
-  ## Write data frame to ASCII comma-separated text file
-  data                ##<< Data frame to be exported, with unit attributes attached to columns
-  , filename          ##<< (string)  name (including path) of the output file
-  , isSplitDatetime = FALSE ##<< set to TRUE to create columns Year, DoY and Hour
-  , digits = 5		  	##<< (integer) number of digits, i.e. precision, for numeric values
+  data
+  , filename
+  , isSplitDatetime = FALSE
+  , digits = 5
 ) {
-  ##author<< TW
-  ##seealso<< \code{\link{fWriteDataframeToFile}}
-  ##details<<
-  ## Writes data.frame as comma-separated file after two header rows.
-  ##
-  ## The first header row contains the column names, and the second units.
-  ##
-  ## Spaces in column names are replaced by underscore and % is replaced by
-  ## the word percent.
   if (isTRUE(isSplitDatetime)) data <- fSplitDateTime(data)
   data <- fConvertNAsToGap(data)
   # Write header
@@ -347,7 +361,4 @@ fWriteFrench23 <- function(
     filename, col_names=TRUE, append = TRUE)
   message('Wrote output in French23 format to textfile: ', filename)
 }
-attr(fWriteFrench23, 'ex') <- function() {
-}
-
 

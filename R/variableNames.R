@@ -1,14 +1,19 @@
+#' renameVariablesInDataframe
+#'
+#' Rename the column names of a data.frame according to a given mapping
+#' @param data.F data.frame whose columns should be renamed
+#' @param mapping named character vector:
+#' specifying a renaming (name -> value)
+#' of the variables, see e.g.
+#' \code{\link{getAmerifluxToBGC05VariableNameMapping}}
+#' @seealso \code{\link{REddyProc-package}}
+#' @author TW,
 #' @export
 renameVariablesInDataframe <- function(
-  ### Rename the column names of a data.frame according to a given mapping
-  data.F                    ##<< data.frame whose columns should be renamed
-  , mapping =               ##<< named character vector:
-    ## specifying a renaming (name -> value)
-    ## of the variables, see e.g.
-    ## \code{\link{getAmerifluxToBGC05VariableNameMapping}}
+  data.F
+  , mapping =
     getBGC05ToAmerifluxVariableNameMapping()
 ) {
-  ##author<< TW,
   if (length(names(mapping)) ) {
     iTarget <- match(colnames(data.F), names(mapping)  )
     iMatch <- which(!is.na(iTarget))
@@ -17,12 +22,25 @@ renameVariablesInDataframe <- function(
   data.F
 }
 
+#' getBGC05ToAmerifluxVariableNameMapping
+#'
+#' map REddyProc names the Berkeley 2016 release of the Fluxnet data
+#' @details Get a mapping of variable names of REddyProc defaults to names
+#' of the Berkeley 2016 release of the Fluxnet data
+#' @param map named character vector: additional mapping,
+#' that extends or overwrites defaults in \code{mapDefault}
+#' @param mapDefault named character vector: default mapping
+#' @seealso \code{\link{renameVariablesInDataframe}}
+#'
+#' \code{\link{REddyProc-package}}
+#' @author TW,
+#' @examples
+#' # adding mapping of foo, and overwriting mapping of DoY
+#' getBGC05ToAmerifluxVariableNameMapping(c(foo = "FOO", DoY = "doy"))
 #' @export
 getBGC05ToAmerifluxVariableNameMapping <- function(
-  ### map REddyProc names the Berkeley 2016 release of the Fluxnet data
-  map = character()  ##<< named character vector: additional mapping,
-    ## that extends or overwrites defaults in \code{mapDefault}
-  , mapDefault = c(  ##<< named character vector: default mapping
+  map = character()
+  , mapDefault = c(
       Year = "YEAR"
       , DoY = 'DOY'
       , Rg = 'SW_IN'
@@ -42,24 +60,27 @@ getBGC05ToAmerifluxVariableNameMapping <- function(
       , LE_fqc = 'LE_QC'
   )
 ) {
-  ##author<< TW,
-  ##details<< Get a mapping of variable names of REddyProc defaults to names
-  ##of the Berkeley 2016 release of the Fluxnet data
-  ##seealso<< \code{\link{renameVariablesInDataframe}}
   mapDefault[names(map) ] <- map
   mapDefault
 }
-attr(getBGC05ToAmerifluxVariableNameMapping, "ex") <- function() {
-  # adding mapping of foo, and overwriting mapping of DoY
-  getBGC05ToAmerifluxVariableNameMapping(c(foo = "FOO", DoY = "doy"))
-}
 
+#' getAmerifluxToBGC05VariableNameMapping
+#'
+#' map Ameriflux variable names to REddyProc defaults to names
+#' @details Get a mapping of variable names of Ameriflux
+#' (Berkley 2016 Fluxnet release)
+#' to of REddyProc defaults to names
+#' @param map named character vector: additional mapping,
+#' that extends or overwrites defaults in \code{mapDefault}
+#' @param mapDefault named character vector: default mapping
+#' @seealso \code{\link{renameVariablesInDataframe}}
+#'
+#' \code{\link{REddyProc-package}}
+#' @author TW,
 #' @export
 getAmerifluxToBGC05VariableNameMapping <- function(
-  ### map Ameriflux variable names to REddyProc defaults to names
-  map = character()  ##<< named character vector: additional mapping,
-    ##that extends or overwrites defaults in \code{mapDefault}
-  , mapDefault = c(  ##<< named character vector: default mapping
+  map = character()
+  , mapDefault = c(
     YEAR = 'Year'
     , DOY = 'DoY'
     , NEE = 'NEE'
@@ -82,48 +103,53 @@ getAmerifluxToBGC05VariableNameMapping <- function(
     , LE_QC = 'LE_fqc'
   )
 ) {
-  ##author<< TW,
-  ##details<< Get a mapping of variable names of Ameriflux
-  ## (Berkley 2016 Fluxnet release)
-  ## to of REddyProc defaults to names
-  ##seealso<< \code{\link{renameVariablesInDataframe}}
   mapDefault[names(map) ] <- map
   mapDefault
 }
 
+#' POSIXctToBerkeleyJulianDate
+#'
+#' convert POSIXct to JulianDate format used in Berkeley release
+#' @details In the Berkeley-Release of the Fluxnet data, the time is stored as an number
+#' with base10-digits representing YYYYMMddhhmm
+#' @param sDateTime POSIXct vector
+#' @param tz time zone attribute, such as "etc/GMT-1"
+#' @seealso \code{\link{BerkeleyJulianDateToPOSIXct}},
+#'
+#' \code{\link{REddyProc-package}}
+#' @author TW,
 #' @export
 POSIXctToBerkeleyJulianDate <- function(
-    ### convert POSIXct to JulianDate format used in Berkeley release
-    sDateTime  ##<< POSIXct vector
-    ,tz = getTZone(sDateTime) ##<< time zone attribute, such as "etc/GMT-1"
+    sDateTime
+    ,tz = getTZone(sDateTime)
 ) {
-  ##author<< TW,
-  ##seealso<< \code{\link{BerkeleyJulianDateToPOSIXct}},
-  ##details<<
-  ## In the Berkeley-Release of the Fluxnet data, the time is stored as an number
-  ## with base10-digits representing YYYYMMddhhmm
   charRep <- strftime(sDateTime, format = "%Y%m%d%H%M", tz = tz)
   ans <- as.numeric(charRep)
   ans
 }
 
+#' BerkeleyJulianDateToPOSIXct
+#'
+#' convert JulianDate format used in Berkeley release to POSIXct
+#' @details In the Berkeley-Release of the Fluxnet data, the time is stored as an number
+#' with base10-digits representing YYYYMMddhhmm
+#' @param julianDate numeric vector representing times (see details for format)
+#' @param tz time zone used to represent the dates
+#' @param ... further arguments to \code{\link{strptime}}
+#' @seealso \code{\link{POSIXctToBerkeleyJulianDate}}
+#' \code{\link{help_DateTimes}}
+#'
+#' \code{\link{REddyProc-package}}
+#' @author TW,
 #' @export
 BerkeleyJulianDateToPOSIXct <- function(
-  ### convert JulianDate format used in Berkeley release to POSIXct
-  julianDate  ##<< numeric vector representing times (see details for format)
-  , tz = "UTC"  ##<< time zone used to represent the dates
-  , ...    ##<< further arguments to \code{\link{strptime}}
+  julianDate
+  , tz = "UTC"
+  , ...
 ) {
-  ##author<< TW,
-  ##seealso<< \code{\link{POSIXctToBerkeleyJulianDate}}
-  ## \code{\link{help_DateTimes}}
-  ##details<<
-  ## In the Berkeley-Release of the Fluxnet data, the time is stored as an number
-  ## with base10-digits representing YYYYMMddhhmm
   ans <- as.POSIXct(strptime(as.character(julianDate), "%Y%m%d%H%M", tz = tz, ...))
   ans
 }
-
 
 .tmp.f <- function() {
   bla.new <- strptime(as.character(new_ds$TIMESTAMP_START), "%Y%m%d%H%M")

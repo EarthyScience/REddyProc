@@ -1,18 +1,18 @@
 
-
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Variable check functions
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCheckValString
+#' Check if variable is a non-empty character string
+#' @details See test_CheckValue.R for more details.
+#' @param Value.s Value to be checked if string
+#' @return Boolean value if true of false.
+#' @author AMM
+#' @noRd
 fCheckValString <- function(
-  ##description<<
-  ## Check if variable is a non-empty character string
-  Value.s               ##<< Value to be checked if string
+  Value.s
   )
-  ##author<<
-  ## AMM
-  ##details<<
-  ## See test_CheckValue.R for more details.
 {
   if ( length(Value.s) == 0) {
     FALSE
@@ -21,21 +21,20 @@ fCheckValString <- function(
   } else {
     TRUE
   }
-  ##value<<
-  ## Boolean value if true of false.
 }
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCheckValNum
+#' Check if variable is a numeric
+#' @details See test_CheckValue.R for more details.
+#' @param Value.n Value to be checked if numeric (but can also be NA of any type)
+#' @return Boolean value if true of false.
+#' @author AMM
+#' @noRd
 fCheckValNum <- function(
-  ##description<<
-  ## Check if variable is a numeric
-  Value.n               ##<< Value to be checked if numeric (but can also be NA of any type)
+  Value.n
 )
-  ##author<<
-  ## AMM
-  ##details<<
-  ## See test_CheckValue.R for more details.
 {
   if ( length(Value.n) == 0) {
     FALSE
@@ -44,21 +43,24 @@ fCheckValNum <- function(
   } else {
     TRUE
   }
-  ##value<<
-  ## Boolean value if true of false.
 }
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCheckColNames
+#'
+#' Check if specified columns exists in data frame
+#' @param Data.F Data frame
+#' @param ColNames.V.s Vector of variables to be checked
+#' @param CallFunction.s Name of function called from
+#' @return Function stops on errors.
+#' @author AMM
+#' @noRd
 fCheckColNames <- function(
-  ##description<<
-  ## Check if specified columns exists in data frame
-  Data.F                ##<< Data frame
-  , ColNames.V.s         ##<< Vector of variables to be checked
-  , CallFunction.s = ''    ##<< Name of function called from
+  Data.F
+  , ColNames.V.s
+  , CallFunction.s = ''
 )
-  ##author<<
-  ## AMM
   # TEST: Data.F <- Date.F.x; ColNames.V.s <- c('Year.n', 'none', 'Month.n', 'test'); CallFunction.s <- 'Dummy'
 {
   #Exclude dummy 'none'
@@ -69,23 +71,26 @@ fCheckColNames <- function(
     ColNames.s <- paste(ColNames.V.s[!NoneCols.b][!NameCols.b], collapse = ', ', sep = '')
     stop(CallFunction.s, ':::fCheckColNames::: Missing specified columns in dataset: ', ColNames.s, '!')
   }
-
-  ##value<<
-  ## Function stops on errors.
 }
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCheckColNum
+#' Check if specified columns are numeric
+#' @param Data.F Data frame
+#' @param ColNames.V.s Vector of variables to be checked, with 'none' as dummy
+#' @param CallFunction.s Name of function called from
+#' @param isWarnMissing set to FALSE to avoid warning when columns to
+#' to check are missing
+#' @return Function stops on errors.
+#' @author TW
+#' @noRd
 fCheckColNum <- function(
-  ##description<<
-  ## Check if specified columns are numeric
-  Data.F                ##<< Data frame
-  , ColNames.V.s         ##<< Vector of variables to be checked, with 'none' as dummy
-  , CallFunction.s = ''    ##<< Name of function called from
-  , isWarnMissing = TRUE  ##<< set to FALSE to avoid warning when columns to
-  ##  to check are missing
+  Data.F
+  , ColNames.V.s
+  , CallFunction.s = ''
+  , isWarnMissing = TRUE
 ) {
-  ##author<< TW
   #Exclude dummy 'none' from checking
   ColNames.V.s <- ColNames.V.s[ColNames.V.s != "none"]
   #Exclude columns not present in dataset from checking
@@ -108,26 +113,27 @@ fCheckColNum <- function(
          "First occurence of non-numeric value at column '",colNameFirst,
          "' at row ", indexFirst, " is '",x[indexFirst],"'.")
   }
-  ##value<<
-  ## Function stops on errors.
 }
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCheckOutsideRange
+#' Check if specified variable is outside of provided boundaries
+#' @details Example of condition structure: c(' <= ', 0) or c(' <= ', 0, '|', '>', 20)
+#' Allowed relational operators: < <= == >= > !=
+#' Allowed logical operators: & |
+#' @param Data.F Data frame
+#' @param VarName.s Variable (column) name
+#' @param Condition.V.s Logical condition for outside values
+#' @param CallFunction.s Name of function called from
+#' @author AMM
+#' @noRd
 fCheckOutsideRange <- function(
-  ##description<<
-  ## Check if specified variable is outside of provided boundaries
-  Data.F                ##<< Data frame
-  , VarName.s            ##<< Variable (column) name
-  , Condition.V.s        ##<< Logical condition for outside values
-  , CallFunction.s = ''   ##<< Name of function called from
+  Data.F
+  , VarName.s
+  , Condition.V.s
+  , CallFunction.s = ''
 )
-  ##author<<
-  ## AMM
-  ##details<<
-  ## Example of condition structure: c(' <= ', 0) or c(' <= ', 0, '|', '>', 20)
-  ## Allowed relational operators: < <= == >= > !=
-  ## Allowed logical operators: & |
   # TEST: Data.F <- Date.F.x; VarName.s <- 'Rg';  CallFunction.s <- 'test'; Condition.V.s <- c(' <= ', 0, '|', '>', 20); Condition.V.s <- c(' <= ', 0)
 {
   fCheckColNames(Data.F, VarName.s, paste(CallFunction.s, 'fCheckOutsideRange', sep = ':::'))
@@ -159,15 +165,20 @@ fCheckOutsideRange <- function(
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fCheckColPlausibility
+#' Check plausibility of common (eddy) variables
+#' @details Variables CONTAINing the following abbreviations are checked for plausibility
+#' @param Data.F Data frame
+#' @param VarName.V.s Variable (column) names
+#' @param CallFunction.s Name of function called from
+#' @return Function produces warnings if variable outside range.
+#' @author AMM
+#' @noRd
 fCheckColPlausibility <- function(
-  ##description<<
-  ## Check plausibility of common (eddy) variables
-  Data.F                ##<< Data frame
-  , VarName.V.s          ##<< Variable (column) names
-  , CallFunction.s = ''   ##<< Name of function called from
+  Data.F
+  , VarName.V.s
+  , CallFunction.s = ''
 )
-  ##author<<
-  ## AMM
   # TEST: VarName.V.s <- c('Rg_s'); v.i <- 1
 {
   # Check column names
@@ -176,8 +187,6 @@ fCheckColPlausibility <- function(
   # Strip variable name to before dot '.' (because quality flag setting after dot)
   VarName.V.s <- sub('[.]. * ', '', VarName.V.s)
 
-  ##details<<
-  ## Variables CONTAINing the following abbreviations are checked for plausibility
   # Separated checks for upper and lower limit to have separate warnings
   for (v.i in 1:length(VarName.V.s)) {
     ## 'Rg' - global radiation, W m-2
@@ -256,7 +265,5 @@ fCheckColPlausibility <- function(
       fCheckOutsideRange(Data.F, VarName.V.s[v.i], c('<', 0, '|', '>', 1), SubCallFunc.s)
   }
 
-  ##value<<
-  ## Function produces warnings if variable outside range.
 }
 

@@ -1,5 +1,14 @@
+#' .fitSeg1
+#' fit a segmented relationship according to eq 1b of Barr13
+#' @return numeric vector with entries
+#' \item{b0}{intercept of second part}
+#' \item{b1}{first slope (second slope is fixed to zero)}
+#' \item{cp}{estimated breakpoint}
+#' \item{sdCp}{estimated standard error of cp}
+#' \item{p}{probability of
+#' difference in slope is by chance (null hypothesis: no difference)}
+#' @noRd
 .fitSeg1 <- function(
-		### fit a segmented relationship according to eq 1b of Barr13
 		x
 		, y
 		, n = length(x)
@@ -17,16 +26,14 @@
 			, segmented::seg.control(tol = 0.005, n.boot = nBootSegmented)
 	)
 	cf <- as.numeric(coef(seg1))
-	##value<< numeric vector with entries
 	c(
-			b0 = cf[1]			##<< intercept of second part
-			, b1 = -cf[2]		##<< first slope (second slope is fixed to zero)
-			, cp = -seg1$psi[2]	  ##<< estimated breakpoint
-			, sdCp = seg1$psi[3]	##<< estimated standard error of cp
+			b0 = cf[1]
+			, b1 = -cf[2]
+			, cp = -seg1$psi[2]
+			, sdCp = seg1$psi[3]
 			#, p_anova = anova(lm(y~xr), seg1, test = "LRT")[[5]][2]	##<< probability of
 			## F test that segmented model is better than a linear model
-			, p = segmented::pscore.test(seg1,~xr)$p.value	##<< probability of
-			## difference in slope is by chance (null hypothesis: no difference)
+			, p = segmented::pscore.test(seg1,~xr)$p.value
 	)
 }
 
@@ -36,9 +43,32 @@
 	lines(seg1)
 }
 
-
+#' .fitSeg2
+#' fit a segmented relationship according to eq 1a of Barr13
+#' @return numeric vector with entries
+#' \item{a0}{intercept of second part}
+#' \item{a1}{first slope}
+#' \item{a2}{second slope}
+#' \item{cp}{estimated breakpoint}
+#' \item{sdCp}{estimated standard error of cp}
+#' \item{p}{probability of
+#' F test that segmented model is better than linear model (with slope and intercept)}
+#' @examples
+#' n <- 11L
+#' x <- seq(0L, 1L, length.out = n)
+#' noise <- rnorm(n, sd = 0.1)
+#' y1 <- y2 <- y3 <- rep(1, n) + noise
+#' iSlope <- 1:(n / 2L)
+#' y2[iSlope] <- 0.5 + x[iSlope] + noise[iSlope]
+#' y3[iSlope] <- 0.2 + (0.8 / 0.5) * x[iSlope] + noise[iSlope]
+#' y <- y2
+#' plot(y ~ x)
+#' cf2 <- REddyProc:::.fitSeg2(x, y)
+#' cf2
+#' cf1 <- REddyProc:::.fitSeg1(x, y)
+#' cf1
+#' @noRd
 .fitSeg2 <- function(
-		### fit a segmented relationship according to eq 1a of Barr13
 		x
 		, y
 		, n = length(x)
@@ -47,31 +77,14 @@
 	lm1 <- lm(y~xr)
 	seg1 <- segmented::segmented(lm1, seg.Z =~xr, psi = xr[n%/%2])
 	cf <- as.numeric(coef(seg1))
-	##value<< numeric vector with entries
-	c(a0 = cf[1]			##<< intercept of second part
-		, a1 =-cf[3]		##<< first slope
-		, a2 =-cf[2]		##<< second slope
-		, cp =-seg1$psi[2]	##<< estimated breakpoint
-		, sdCp = seg1$psi[3]	##<< estimated standard error of cp
+	c(a0 = cf[1]
+		, a1 =-cf[3]
+		, a2 =-cf[2]
+		, cp =-seg1$psi[2]
+		, sdCp = seg1$psi[3]
 		#, p_anova = anova(lm1, seg1)[[6]][2]	##<< probability of 
-		, p = segmented::pscore.test(seg1,~xr)$p.value	##<< probability of
-		## F test that segmented model is better than linear model (with slope and intercept)
+		, p = segmented::pscore.test(seg1,~xr)$p.value
 	)
-}
-attr(.fitSeg2, "ex") <- function() {
-	n <- 11L
-	x <- seq(0L, 1L, length.out = n)
-	noise <- rnorm(n, sd = 0.1)
-	y1 <- y2 <- y3 <- rep(1, n) + noise
-	iSlope <- 1:(n / 2L)
-	y2[iSlope] <- 0.5 + x[iSlope] + noise[iSlope]
-	y3[iSlope] <- 0.2 + (0.8 / 0.5) * x[iSlope] + noise[iSlope]
-	y <- y2
-	plot(y ~ x)
-	cf2 <- REddyProc:::.fitSeg2(x, y)
-	cf2
-	cf1 <- REddyProc:::.fitSeg1(x, y)
-	cf1
 }
 
 .tmp.f <- function() {
@@ -79,27 +92,38 @@ attr(.fitSeg2, "ex") <- function() {
 	tmp <- .fitSeg1(dsiSortTclass[, UstarColName], dsiSortTclass[, "NEE"])
 }
 
-
-
-
-
+#' .estimateUStarSeasonCPTSeveralT
+#' similar to .estimateUStarSeason but with extended temperature classification
+#' @details In order for robustness, bin temperature by several bin widths:
+#' In addition wo width ctrlUstarSub$taClasses, width reduced by 1 and 2
+#' providing 7 + 6 + 5 = 18 classes for the median
+#' Temperature classes, where NEE is still correlated to temperature
+#' are not used for uStar threshold estimation.
+#' @param nBootSegmented number of bootstrap samples used in segmented.
+#' may set to zero, if called already within a bootstrap
+#' @return \item{UstarTh.v}{vector of uStar for temperature classes}
+#' \item{uStarBin}{data.frame with columns tempBin, uStarBin for each row in dsi}
+#' and list with entries (invisible, because might be large)
+#' \item{UstarTh.v}{vector of uStar for temperature classes}
+#' \item{uStarBin}{data.frame with columns tempBin, uStarBin for each row in dsi.
+#' Temperature bins are reported for binning according to ctrlUstarSub$taClasses.
+#' There is only a single uStar bin with value 0L.}
+#' @noRd
 .estimateUStarSeasonCPTSeveralT <- function(
-		### similar to .estimateUStarSeason but with extended temperature classification
 		dsi
 		, ctrlUstarSub
 		, ctrlUstarEst
 		, fEstimateUStarBinned
-		, nBootSegmented = 3L ##<< number of bootstrap samples used in segmented.
-		## may set to zero, if called already within a bootstrap
+		, nBootSegmented = 3L
 ) {
   if (!requireNamespace("segmented", quietly = TRUE)) stop(
     "uStar threshold change point detection is only supported "
     ,"if segmented package is installed.")
 	nTaClasses <- 3L * ctrlUstarSub$taClasses - 3L	# number of temperature classes expanded
 	resNA <- 	list(
-			UstarTh.v = rep(NA_real_, nTaClasses)	##<< vector of uStar for temperature classes
+			UstarTh.v = rep(NA_real_, nTaClasses)
 			, bins.F = data.frame(tempBin = rep(NA_integer_, nrow(dsi))
-					, uStarBin = rep(NA_integer_, nrow(dsi)) )			##<< data.frame with columns tempBin, uStarBin for each row in dsi
+					, uStarBin = rep(NA_integer_, nrow(dsi)) )
 	)
 	if (nrow(dsi) < ctrlUstarSub$minRecordsWithinSeason) {
 		warning("sEstUstarThreshold: too few finite records within season (n = ", nrow(dsi), "). Need at least n = ", ctrlUstarSub$minRecordsWithinSeason, ". Returning NA for this Season.")
@@ -114,10 +138,6 @@ attr(.fitSeg2, "ex") <- function() {
 	orderTemp <- order(dsi[, "Tair"])
 	uStarBinSortedT <- integer(nrow(dsi))		# default value for methods that do not bin uStar
 	dsiSort <- dsi[orderTemp, , drop = FALSE] 	#sort values in a season by air temperature (later in class by ustar)
-	##details<<
-	## In order for robustness, bin temperature by several bin widths:
-	## In addition wo width ctrlUstarSub$taClasses, width reduced by 1 and 2
-	## providing 7 + 6 + 5 = 18 classes for the median
 	# taClasses <- 7L
 	#
 	# for mosted detailed temperature classing, report classes with results
@@ -134,9 +154,6 @@ attr(.fitSeg2, "ex") <- function() {
 	    #k <- 1L
 	    thresholds <- vapply(1:taClasses, function(k) {
 	      dsiSortTclass <- dsiSort[TId == k, ]
-	      ##details<<
-	      ## Temperature classes, where NEE is still correlated to temperature
-	      ## are not used for uStar threshold estimation.
 	      # maybe too few or degenerate cases
 	      Cor1 = suppressWarnings(
 	        abs(cor(dsiSortTclass[, "Ustar"], dsiSortTclass[, "Tair"])) )
@@ -157,12 +174,9 @@ attr(.fitSeg2, "ex") <- function() {
 	      return(threshold)
 	    }, FUN.VALUE = numeric(1L), USE.NAMES = FALSE)
 	  }  )
-	##value<< and list with entries (invisible, because might be large)
 	invisible(list(
-			UstarTh.v = do.call(c, thresholdsTList) 	##<< vector of uStar for temperature classes
-			, bins.F = data.frame(tempBin = TIdUnsorted, uStarBin = 0L) ##<< data.frame with columns tempBin, uStarBin for each row in dsi.
-				## Temperature bins are reported for binning according to ctrlUstarSub$taClasses.
-				## There is only a single uStar bin with value 0L.
+			UstarTh.v = do.call(c, thresholdsTList)
+			, bins.F = data.frame(tempBin = TIdUnsorted, uStarBin = 0L)
 	))
 }
 

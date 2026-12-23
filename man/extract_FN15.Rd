@@ -25,3 +25,6 @@ data.frame with columns names of Fluxnet15. Timestamps are
 \description{
 extract processing results with columns corresponding to Fluxnet15 release
 }
+\seealso{
+\code{\link{REddyProc-package}}
+}

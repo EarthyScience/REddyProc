@@ -1,27 +1,33 @@
 
+#' sEddyProc sGLFluxPartitionUStarScens
+#'
+#' Flux partitioning after Lasslop et al. (2010)
+#' @details Daytime-based partitioning of measured net ecosystem fluxes into
+#' gross primary production (GPP) and ecosystem respiration (Reco)
+#' for all u* threshold scenarios.
+#'
+#' argument \code{uStarScenKeep} in ... is a scalar string specifying the scenario
+#' for which to keep parameters (see \code{\link{sEddyProc_sApplyUStarScen}}.
+#' Defaults to the first scenario,
+#' which is usually the uStar without bootstrap: "uStar".
+#' For the uStarScenKeep, a full set of output columns is returned.
+#' For the other scenarios, the bootstrap of GPP uncertainty is omitted
+#' and columns "FP_<x>" are overridden.
+#' @param ... arguments to \code{\link{sEddyProc_sGLFluxPartition}}
+#' @param isWarnReplaceColumns overriding default to avoid
+#' the warning on replacing output columns, because this is intended when
+#' processing several uStar scenarios.
+#' @param warnOnOtherErrors Set to TRUE to only display a warning on
+#' errors in uStarScenarios other than uStarScenKeep instead of stopping.
+#' @param controlGLPart further default parameters
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
 #' @export
 sEddyProc_sGLFluxPartitionUStarScens <- function(
-  ### Flux partitioning after Lasslop et al. (2010)
-  ...  ##<< arguments to \code{\link{sEddyProc_sGLFluxPartition}}
-  , isWarnReplaceColumns = FALSE  ##<< overriding default to avoid
-  ## the warning on replacing output columns, because this is intended when
-  ## processing several uStar scenarios.
-  , warnOnOtherErrors = FALSE ##<< Set to TRUE to only display a warning on
-  ## errors in uStarScenarios other than uStarScenKeep instead of stopping.
-  , controlGLPart = partGLControl()	##<< further default parameters
+  ...
+  , isWarnReplaceColumns = FALSE
+  , warnOnOtherErrors = FALSE
+  , controlGLPart = partGLControl()
 ) {
-  ##details<<
-  ## Daytime-based partitioning of measured net ecosystem fluxes into
-  ## gross primary production (GPP) and ecosystem respiration (Reco)
-  ## for all u* threshold scenarios.
-  ##
-  ## argument \code{uStarScenKeep} in ... is a scalar string specifying the scenario
-  ## for which to keep parameters (see \code{\link{sEddyProc_sApplyUStarScen}}.
-  ## Defaults to the first scenario,
-  ## which is usually the uStar without bootstrap: "uStar".
-  ## For the uStarScenKeep, a full set of output columns is returned.
-  ## For the other scenarios, the bootstrap of GPP uncertainty is omitted
-  ## and columns "FP_<x>" are overridden.
   controlGLPartNoBoot <- within(controlGLPart, nBootUncertainty <- 0L)
   tmp <- .self$sApplyUStarScen(
     .self$sGLFluxPartition, ...,
@@ -33,20 +39,36 @@ sEddyProc_sGLFluxPartitionUStarScens <- function(
 sEddyProc$methods(
   sGLFluxPartitionUStarScens = sEddyProc_sGLFluxPartitionUStarScens)
 
+#' sEddyProc sGLFluxPartition
+#'
+#' Daytime-based Flux partitioning after Lasslop et al. (2010)
+#' @details Daytime-based partitioning of measured net ecosystem fluxes into gross
+#' primary production (GPP)
+#' and ecosystem respiration (Reco)
+#' @param ... arguments to \code{\link{partitionNEEGL}} in addition to the dataset
+#' such as \code{suffix}
+#' @param debug List with debugging control.\describe{
+#' \item{useLocaltime}{if TRUE use local time zone instead of
+#' geo-solar time to compute potential radiation}
+#' }
+#' @param debug.l deprecated, renamed to debug
+#' @param isWarnReplaceColumns set to FALSE to avoid the warning on
+#' replacing output columns
+#' @return Flux partitioning results are in sTEMP data frame of the class.
+#' @references Lasslop G, Reichstein M, Papale D, et al. (2010) Separation of net
+#' ecosystem exchange into assimilation and respiration using
+#' a light response curve approach: critical issues and global evaluation.
+#' Global Change Biology, Volume 16, Issue 1, Pages 187-208
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author MM, TW
 #' @export
 sEddyProc_sGLFluxPartition <- function(
-  ### Daytime-based Flux partitioning after Lasslop et al. (2010)
-  ...		##<< arguments to \code{\link{partitionNEEGL}} in addition to the dataset
-  ## such as \code{suffix}
-  , debug = list(   ##<< List with debugging control.
-    ##describe<<
-    useLocaltime = FALSE	##<< if TRUE use local time zone instead of
-    ## geo-solar time to compute potential radiation
-    ##end<<
+  ...
+  , debug = list(
+    useLocaltime = FALSE
   )
-  , debug.l ##<< deprecated, renamed to debug
-  , isWarnReplaceColumns = TRUE		##<< set to FALSE to avoid the warning on
-  ## replacing output columns
+  , debug.l
+  , isWarnReplaceColumns = TRUE
 ) {
   if (!missing(debug.l)) {
     warning(
@@ -54,16 +76,6 @@ sEddyProc_sGLFluxPartition <- function(
       , "use debug instead.")
     debug <- debug.l
   }
-  ##details<<
-  ## Daytime-based partitioning of measured net ecosystem fluxes into gross
-  ## primary production (GPP)
-  ## and ecosystem respiration (Reco)
-  ##author<< MM, TW
-  ##references<<
-  ## Lasslop G, Reichstein M, Papale D, et al. (2010) Separation of net
-  ## ecosystem exchange into assimilation and respiration using
-  ## a light response curve approach: critical issues and global evaluation.
-  ## Global Change Biology, Volume 16, Issue 1, Pages 187-208
   .self$sCalcPotRadiation(useSolartime = !isTRUE(debug$useLocaltime) )
   dsAns <- partitionNEEGL(cbind(.self$sDATA, .self$sTEMP), ...
                           , nRecInDay = sINFO$DTS
@@ -77,25 +89,26 @@ sEddyProc_sGLFluxPartition <- function(
   }
   sTEMP <<- cbind(.self$sTEMP, dsAns)
   return(invisible(NULL))
-  ##value<<
-  ## Flux partitioning results are in sTEMP data frame of the class.
 }
 sEddyProc$methods(sGLFluxPartition = sEddyProc_sGLFluxPartition)
 
+#' sEddyProc sTKFluxPartitionUStarScens
+#'
+#' Flux partitioning after Keenan et al., 2019
+#' @details Daytime-based partitioning of measured net ecosystem fluxes into
+#' gross primary production (GPP) and ecosystem respiration (Reco)
+#' for all u* threshold scenarios.
+#' @param ... arguments to \code{\link{sEddyProc_sTKFluxPartition}}
+#' @param uStarScenKeep Scalar string specifying the scenario
+#' for which to keep parameters (see \code{\link{sEddyProc_sApplyUStarScen}}.
+#' Defaults to the first scenario.
+#' @note Currently only experimental.
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
 #' @export
 sEddyProc_sTKFluxPartitionUStarScens <- function(
-  ### Flux partitioning after Keenan et al., 2019
-  ...  ##<< arguments to \code{\link{sEddyProc_sTKFluxPartition}}
-  , uStarScenKeep = character(0) ##<< Scalar string specifying the scenario
-  ## for which to keep parameters (see \code{\link{sEddyProc_sApplyUStarScen}}.
-  ## Defaults to the first scenario.
+  ...
+  , uStarScenKeep = character(0)
 ) {
-  ##details<<
-  ## Daytime-based partitioning of measured net ecosystem fluxes into
-  ## gross primary production (GPP) and ecosystem respiration (Reco)
-  ## for all u* threshold scenarios.
-  ##note<<
-  ## Currently only experimental.
   tmp <- .self$sApplyUStarScen(
     .self$sTKFluxPartition, ..., uStarScenKeep = uStarScenKeep )
   NULL
@@ -103,37 +116,45 @@ sEddyProc_sTKFluxPartitionUStarScens <- function(
 sEddyProc$methods(
   sTKFluxPartitionUStarScens = sEddyProc_sTKFluxPartitionUStarScens)
 
+#' sEddyProc sTKFluxPartition
+#'
+#' Modified daytime-based Flux partitioning after Keenan et al. (2019)
+#' @param ... arguments to \code{\link{sEddyProc_sGLFluxPartition}}
+#' in addition to the dataset
+#' @param controlGLPart further default parameters,
+#' such as \code{suffix}
+#' @return Flux partitioning results are in sTEMP data frame of the class.
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
 #' @export
 sEddyProc_sTKFluxPartition <- function(
-  ### Modified daytime-based Flux partitioning after Keenan et al. (2019)
-  ...		##<< arguments to \code{\link{sEddyProc_sGLFluxPartition}}
-  ## in addition to the dataset
-  , controlGLPart = partGLControl()	##<< further default parameters,
-  ## such as \code{suffix}
+  ...
+  , controlGLPart = partGLControl()
 ) {
   warning("Modified daytime partioning (Keenan 2019) is experimental. Use with caution.")
   controlGLPart$useNightimeBasalRespiration <- TRUE
   .self$sGLFluxPartition(..., controlGLPart = controlGLPart)
-  ##value<<
-  ## Flux partitioning results are in sTEMP data frame of the class.
 }
 sEddyProc$methods(sTKFluxPartition = sEddyProc_sTKFluxPartition)
 
+#' sEddyProc sMRFluxPartitionUStarScens
+#'
+#' Flux partitioning after Reichstein et al. (2005)
+#' @details Nighttime-based partitioning of measured net ecosystem fluxes into
+#' gross primary production (GPP) and ecosystem respiration (Reco)
+#' for all u* threshold scenarios.
+#' @param ... arguments to \code{\link{sEddyProc_sMRFluxPartition}}
+#' @param uStarScenKeep Scalar string specifying the scenario
+#' for which to keep parameters (see \code{\link{sEddyProc_sApplyUStarScen}}.
+#' Defaults to the first scenario.
+#' @return NULL, it adds output columns in the class
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
 #' @export
 sEddyProc_sMRFluxPartitionUStarScens <- function(
-  ### Flux partitioning after Reichstein et al. (2005)
-  ...  ##<< arguments to \code{\link{sEddyProc_sMRFluxPartition}}
-  , uStarScenKeep = character(0) ##<< Scalar string specifying the scenario
-  ## for which to keep parameters (see \code{\link{sEddyProc_sApplyUStarScen}}.
-  ## Defaults to the first scenario.
+  ...
+  , uStarScenKeep = character(0)
 ) {
-  ##details<<
-  ## Nighttime-based partitioning of measured net ecosystem fluxes into
-  ## gross primary production (GPP) and ecosystem respiration (Reco)
-  ## for all u* threshold scenarios.
   tmp <- .self$sApplyUStarScen(
     .self$sMRFluxPartition, ..., uStarScenKeep = uStarScenKeep)
-  ##value<< NULL, it adds output columns in the class
   invisible(tmp)
 }
 sEddyProc$methods(
@@ -146,53 +167,138 @@ sEddyProc$methods(
 #+++ Dependencies: Eddy.R, DataFunctions.R
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sMRFluxPartition
+#'
+#' Nighttime-based partitioning of net ecosystem fluxes into gross fluxes GPP and REco
+#' @details \describe{\item{
+#' Description of newly generated variables with partitioning results:}{
+#' \itemize{
+#' \item PotRad - Potential radiation \cr
+#' \item FP_NEEnight - Good (original) NEE nighttime fluxes used for flux partitioning \cr
+#' \item FP_Temp - Good (original) temperature measurements used for flux partitioning \cr
+#' \item E_0 - Estimated temperature sensitivity \cr
+#' \item R_ref - Estimated reference respiration \cr
+#' \item Reco - Estimated ecosystem respiration \cr
+#' \item GPP_f - Estimated gross primary production \cr
+#' }
+#' }}
+#'
+#' \describe{\item{Background}{
+#' This partitioning is based on the regression of nighttime respiration with
+#' temperature using the Lloyd-Taylor-Function \code{\link{fLloydTaylor}}.
+#' First the temperature sensitivity E_0 is estimated from short term data,
+#' see \code{sEddyProc_sRegrE0fromShortTerm}.
+#' Next the reference temperature R_ref is estimated for successive periods
+#' throughout the whole dataset (see \code{sEddyProc_sRegrRref}).
+#' These estimates are then used to calculate the respiration during daytime
+#' and nighttime and with this GPP.
+#' Attention: Gap filling of the net ecosystem fluxes (NEE) and temperature
+#' measurements (Tair or Tsoil) is required
+#' prior to the partitioning!
+#' }}
+#'
+#' \describe{\item{Selection of daytime data based on solar time}{
+#' The respiration-temperature regression is very
+#' sensitive to the selection of night- and daytime data.
+#' Nighttime is selected by a combined threshold of current solar radiation
+#' and potential radiation.
+#' The current implementation calculates potential radiation based on exact
+#' solar time, based on latitude and longitude.
+#' (see \code{\link{fCalcPotRadiation}})
+#' Therefore it might differ from implementations that use local winter
+#' clock time instead.
+#' }}
+#'
+#' \describe{\item{Different processing setups on the same dataset}{
+#' Attention: When processing the same site data set with different setups for
+#' the gap filling or flux partitioning
+#' (e.g. due to different ustar filters),
+#' a string suffix is needed! This suffix is added to the result column names
+#' to distinguish the results of the different setups.
+#' If a suffix is provided and if the defaults for FluxVar and QFFluxVar
+#' are used, the suffix will be added to their variable names
+#' (e.g. 'NEE_f' will be renamed to 'NEE_uStar_f' and 'NEE_fqc' to
+#' 'NEE_uStar_fqc' for the suffix = 'uStar').
+#' Currently, this works only with defaults of FluxVar = 'NEE_f'
+#' and QFFluxVar = 'NEE_fqc'.
+#' }}
+#' @param FluxVar Variable
+#' name of column with original and
+#' filled net ecosystem fluxes (NEE)
+#' @param QFFluxVar Quality
+#' flag of NEE variable
+#' @param QFFluxValue Value
+#' of quality flag for _good_ (original) data
+#' @param TempVar Filled
+#' air- or soil temperature variable (degC)
+#' @param QFTempVar Quality
+#' flag of filled temperature variable
+#' @param QFTempValue Value
+#' of temperature quality flag for _good_
+#' (original) data
+#' @param RadVar Unfilled
+#' (original) radiation variable
+#' @param TRef Reference
+#' temperature in Kelvin (degK)
+#' used in \code{fLloydTaylor} for regressing Flux and Temperature
+#' @param suffix String
+#' suffix needed for different processing
+#' setups on the same dataset (for explanations see below)
+#' @param FluxVar.s deprecated
+#' @param QFFluxVar.s deprecated
+#' @param QFFluxValue.n deprecated
+#' @param TempVar.s deprecated
+#' @param QFTempVar.s deprecated
+#' @param QFTempValue.n deprecated
+#' @param RadVar.s deprecated
+#' @param T_ref.n deprecated
+#' @param Suffix.s deprecated
+#' @param debug.l deprecated
+#' @param debug List
+#' with debugging control
+#' (passed also to \code{sEddyProc_sRegrE0fromShortTerm}
+#' for providing \code{fixedE0 = myE0}).\describe{
+#' \item{useLocaltime}{see details on solar vs local time}
+#' }
+#' @param parsE0Regression list
+#' with further parameters passed down to
+#' \code{sEddyProc_sRegrE0fromShortTerm} and \code{fRegrE0fromShortTerm},
+#' such as \code{TempRange}
+#' @return Flux partitioning results (see variables in details) in sTEMP data frame
+#' (with renamed columns).
+#' On success, return value is NULL. On failure an integer scalar error code
+#' is returned:
+#' -111 if regression of E_0 failed due to insufficient relationship in the data.
+#' @references Reichstein M, Falge E, Baldocchi D et al. (2005) On the separation of
+#' net ecosystem exchange
+#' into assimilation and ecosystem respiration: review and improved algorithm.
+#' Global Change Biology, 11, 1424-1439.
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
 #' @export
 sEddyProc_sMRFluxPartition <- function(
-  ### Nighttime-based partitioning of net ecosystem fluxes into gross fluxes GPP and REco
-  FluxVar = if (missing(FluxVar.s)) 'NEE_f' else FluxVar.s     ##<< Variable
-  ##  name of column with original and
-  ## filled net ecosystem fluxes (NEE)
-  , QFFluxVar = if (missing(QFFluxVar.s)) 'NEE_fqc' else QFFluxVar.s ##<< Quality
-  ##  flag of NEE variable
-  , QFFluxValue = if (missing(QFFluxValue.n)) 0L else QFFluxValue.n  ##<< Value
-  ##  of quality flag for _good_ (original) data
-  , TempVar = if (missing(TempVar.s)) 'Tair_f' else TempVar.s    ##<< Filled
-  ##  air- or soil temperature variable (degC)
-  , QFTempVar = if (missing(QFTempVar.s)) 'Tair_fqc' else QFTempVar.s ##<< Quality
-  ##  flag of filled temperature variable
-  , QFTempValue = if (missing(QFTempValue.n)) 0 else QFTempValue.n ##<< Value
-  ##  of temperature quality flag for _good_
-  ## (original) data
-  , RadVar = if (missing(RadVar.s)) 'Rg' else RadVar.s     ##<< Unfilled
-  ##  (original) radiation variable
-  , TRef = if (missing(T_ref.n)) 273.15 + 15 else T_ref.n     ##<< Reference
-  ##  temperature in Kelvin (degK)
-  ## used in \code{fLloydTaylor} for regressing Flux and Temperature
-  , suffix = if (missing(Suffix.s)) '' else Suffix.s		     ##<< String
-  ##  suffix needed for different processing
-  ## setups on the same dataset (for explanations see below)
-  , FluxVar.s ##<< deprecated
-  , QFFluxVar.s ##<< deprecated
-  , QFFluxValue.n ##<< deprecated
-  , TempVar.s ##<< deprecated
-  , QFTempVar.s ##<< deprecated
-  , QFTempValue.n ##<< deprecated
-  , RadVar.s ##<< deprecated
-  , T_ref.n ##<< deprecated
-  , Suffix.s ##<< deprecated
-  , debug.l ##<< deprecated
-  , debug = if (!missing(debug.l)) debug.l else list( ##<< List
-    ## with debugging control
-    ## (passed also to \code{sEddyProc_sRegrE0fromShortTerm}
-    ## for providing \code{fixedE0 = myE0}).
-    ##describe<<
-    useLocaltime = FALSE	##<< see details on solar vs local time
-    ##end<<
+  FluxVar = if (missing(FluxVar.s)) 'NEE_f' else FluxVar.s
+  , QFFluxVar = if (missing(QFFluxVar.s)) 'NEE_fqc' else QFFluxVar.s
+  , QFFluxValue = if (missing(QFFluxValue.n)) 0L else QFFluxValue.n
+  , TempVar = if (missing(TempVar.s)) 'Tair_f' else TempVar.s
+  , QFTempVar = if (missing(QFTempVar.s)) 'Tair_fqc' else QFTempVar.s
+  , QFTempValue = if (missing(QFTempValue.n)) 0 else QFTempValue.n
+  , RadVar = if (missing(RadVar.s)) 'Rg' else RadVar.s
+  , TRef = if (missing(T_ref.n)) 273.15 + 15 else T_ref.n
+  , suffix = if (missing(Suffix.s)) '' else Suffix.s
+  , FluxVar.s
+  , QFFluxVar.s
+  , QFFluxValue.n
+  , TempVar.s
+  , QFTempVar.s
+  , QFTempValue.n
+  , RadVar.s
+  , T_ref.n
+  , Suffix.s
+  , debug.l
+  , debug = if (!missing(debug.l)) debug.l else list(
+    useLocaltime = FALSE
   )
-  , parsE0Regression = list() ##<<list
-  ## with further parameters passed down to
-  ## \code{sEddyProc_sRegrE0fromShortTerm} and \code{fRegrE0fromShortTerm},
-  ## such as \code{TempRange}
+  , parsE0Regression = list()
 ) {
   varNamesDepr <- c(
     "FluxVar.s","QFFluxVar.s","QFFluxValue.n","TempVar.s","QFTempVar.s"
@@ -208,37 +314,7 @@ sEddyProc_sMRFluxPartition <- function(
     "Argument names ",paste(varNamesDepr[iDepr], collapse = ",")
     ," have been deprecated."
     ," Please, use instead ", paste(varNamesNew[iDepr], collapse = ","))
-  ##references<<
-  ## Reichstein M, Falge E, Baldocchi D et al. (2005) On the separation of
-  ## net ecosystem exchange
-  ## into assimilation and ecosystem respiration: review and improved algorithm.
-  ## Global Change Biology, 11, 1424-1439.
-  ##details<< \describe{\item{
-  ##Description of newly generated variables with partitioning results:}{
-  ## \itemize{
-  ## \item PotRad - Potential radiation \cr
-  ## \item FP_NEEnight - Good (original) NEE nighttime fluxes used for flux partitioning \cr
-  ## \item FP_Temp - Good (original) temperature measurements used for flux partitioning \cr
-  ## \item E_0 - Estimated temperature sensitivity \cr
-  ## \item R_ref - Estimated reference respiration \cr
-  ## \item Reco - Estimated ecosystem respiration \cr
-  ## \item GPP_f - Estimated gross primary production \cr
-  ## }
-  ## }}
   #
-  ##details<< \describe{\item{Background}{
-  ## This partitioning is based on the regression of nighttime respiration with
-  ## temperature using the Lloyd-Taylor-Function \code{\link{fLloydTaylor}}.
-  ## First the temperature sensitivity E_0 is estimated from short term data,
-  ## see \code{sEddyProc_sRegrE0fromShortTerm}.
-  ## Next the reference temperature R_ref is estimated for successive periods
-  ## throughout the whole dataset (see \code{sEddyProc_sRegrRref}).
-  ## These estimates are then used to calculate the respiration during daytime
-  ## and nighttime and with this GPP.
-  ## Attention: Gap filling of the net ecosystem fluxes (NEE) and temperature
-  ## measurements (Tair or Tsoil) is required
-  ## prior to the partitioning!
-  ## }}
   #
   # If the default variable names are used and a suffix is provided, then the
   # suffix is added to the variable name (see also comment below)
@@ -271,17 +347,6 @@ sEddyProc_sMRFluxPartition <- function(
   message('Start flux partitioning for variable ', FluxVar
           , ' with temperature ', TempVar, '.')
 
-  ##details<< \describe{\item{Selection of daytime data based on solar time}{
-  ## The respiration-temperature regression is very
-  ## sensitive to the selection of night- and daytime data.
-  ## Nighttime is selected by a combined threshold of current solar radiation
-  ## and potential radiation.
-  ## The current implementation calculates potential radiation based on exact
-  ## solar time, based on latitude and longitude.
-  ## (see \code{\link{fCalcPotRadiation}})
-  ## Therefore it might differ from implementations that use local winter
-  ## clock time instead.
-  ## }}
   # Calculate potential radiation
   #! New code: Local time and equation of time accounted for in potential
   #radiation calculation
@@ -337,19 +402,6 @@ sEddyProc_sMRFluxPartition <- function(
   attr(sTEMP$GPP_NEW_f, 'varnames') <<- 'GPP_f'
   attr(sTEMP$GPP_NEW_f, 'units') <<- attr(Var.V.n, 'units')
   #
-  ##details<< \describe{\item{Different processing setups on the same dataset}{
-  ## Attention: When processing the same site data set with different setups for
-  ## the gap filling or flux partitioning
-  ## (e.g. due to different ustar filters),
-  ## a string suffix is needed! This suffix is added to the result column names
-  ## to distinguish the results of the different setups.
-  ## If a suffix is provided and if the defaults for FluxVar and QFFluxVar
-  ## are used, the suffix will be added to their variable names
-  ## (e.g. 'NEE_f' will be renamed to 'NEE_uStar_f' and 'NEE_fqc' to
-  ## 'NEE_uStar_fqc' for the suffix = 'uStar').
-  ## Currently, this works only with defaults of FluxVar = 'NEE_f'
-  ## and QFFluxVar = 'NEE_fqc'.
-  ## }}
   # Rename new columns generated during flux partitioning:
   # For nighttime NEE (FP_NEEnight or FP_NEEnight_Suffix)
   colnames(sTEMP) <<- gsub( '_VARnight', paste(
@@ -373,24 +425,23 @@ sEddyProc_sMRFluxPartition <- function(
   }
 
   return(invisible(NULL))
-  ##value<<
-  ## Flux partitioning results (see variables in details) in sTEMP data frame
-  ## (with renamed columns).
-  ## On success, return value is NULL. On failure an integer scalar error code
-  ## is returned:
-  ## -111 if regression of E_0 failed due to insufficient relationship in the data.
 }
 sEddyProc$methods(sMRFluxPartition = sEddyProc_sMRFluxPartition)
 
-
+#' sEddyProc sCalcPotRadiation
+#'
+#' compute potential radiation from position and time
+#' @param useSolartime by default
+#' corrects hour (given in local winter time)
+#' for latitude to solar time(where noon is exactly at 12:00).
+#' Set this to FALSE to directly use local winter time
+#' @param useSolartime.b by default corrects hour (given in local winter time)
+#' @return column PotRad_NEW in sTEMP
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
 #' @export
 sEddyProc_sCalcPotRadiation <- function(
-  ### compute potential radiation from position and time
-  useSolartime = TRUE	##<< by default
-  ## corrects hour (given in local winter time)
-  ## for latitude to solar time(where noon is exactly at 12:00).
-  ## Set this to FALSE to directly use local winter time
-  , useSolartime.b 	##<< by default corrects hour (given in local winter time)
+  useSolartime = TRUE
+  , useSolartime.b
 ) {
   if (!missing(useSolartime.b)) {
     useSolartime <- useSolartime.b
@@ -410,29 +461,41 @@ sEddyProc_sCalcPotRadiation <- function(
     stop(
       "Need to set valid location information (sSetLocationInfo) before "
       , "calling sCalcPotRadiation.")
-  ##value<< column PotRad_NEW in sTEMP
   sTEMP$PotRad_NEW <<- fCalcPotRadiation(
     DoY.V.n, Hour.V.n, sLOCATION$LatDeg, sLOCATION$LongDeg
     , sLOCATION$TimeZoneHour, useSolartime = useSolartime)
 }
 sEddyProc$methods(sCalcPotRadiation = sEddyProc_sCalcPotRadiation)
 
-
+#' Estimate temperature sensitivity E_0 using a Newton type optimization
+#' Estimate temperature sensitivity E_0 of \code{\link{fLloydTaylor}} for a
+#' single time series
+#' using a Newton type optimization.
+#' @param NEEnight (Original) nighttime ecosystem carbon flux, i.e.
+#' respiration vector
+#' @param TempKelvin (Original) air or soil temperature vector (degC)
+#' @param TRef Reference temperature in Kelvin (degK) used
+#' in \code{fLloydTaylor} for regressing Flux and Temperature
+#' @param percTrim Percentile to trim residual (%)
+#' @param recoverOnError Set to TRUE to debug errors instead of catching them
+#' @param algorithm optimization algorithm used (see \code{\link{nls}})
+#' @return Numeric vector with following components:
+#' \item{R_ref}{Estimate of respiration rate at reference temperature}
+#' \item{R_ref_SD}{Standard deviation of RRef}
+#' \item{E_0}{Estimate of temperature sensitivity
+#' ("activation energy") in Kelvin (degK) for untrimmed dataset}
+#' \item{E_0_SD}{Standard deviation of E0}
+#' \item{E_0_trim}{Estimate of temperature sensitivity
+#' ("activation energy") in Kelvin (degK) for trimmed dataset}
+#' \item{E_0_trim_SD}{Standard deviation of E_0_trim}
+#' @noRd
 fOptimSingleE0 <- function(
-  ##title<<
-  ## Estimate temperature sensitivity E_0 using a Newton type optimization
-  ##description<<
-  ## Estimate temperature sensitivity E_0 of \code{\link{fLloydTaylor}} for a
-  ## single time series
-  ## using a Newton type optimization.
-  NEEnight	  ##<< (Original) nighttime ecosystem carbon flux, i.e.
-  ## respiration vector
-  , TempKelvin	##<< (Original) air or soil temperature vector (degC)
-  , TRef #= 273.15 + 15  ##<< Reference temperature in Kelvin (degK) used
-  ## in \code{fLloydTaylor} for regressing Flux and Temperature
-  , percTrim = 5       ##<< Percentile to trim residual (%)
-  , recoverOnError = FALSE	##<< Set to TRUE to debug errors instead of catching them
-  , algorithm = "default"  ##<< optimization algorithm used (see \code{\link{nls}})
+  NEEnight
+  , TempKelvin
+  , TRef #= 273.15 + 15
+  , percTrim = 5
+  , recoverOnError = FALSE
+  , algorithm = "default"
 ) {
   # Original implementation by AMM
   res <- tryCatch({
@@ -458,24 +521,20 @@ fOptimSingleE0 <- function(
       , algorithm = 'default', trace = FALSE
       , data = data.frame(REco = NEEnight[t.b], Temp = TempKelvin[t.b])
       , start = list(RRef = 2, E0 = 200))
-    ##value<< Numeric vector with following components:
     # TODO: clean up components in results
     res <- c(
-      R_ref =           ##<< Estimate of respiration rate at reference temperature
+      R_ref =
         coef(summary(NLS.L))['RRef', 1]
-      , R_ref_SD =      ##<< Standard deviation of RRef
+      , R_ref_SD =
         coef(summary(NLS.L))['RRef', 2]
-      , E_0 =           ##<< Estimate of temperature sensitivity
-        ## ("activation energy") in Kelvin (degK) for untrimmed dataset
+      , E_0 =
         coef(summary(NLS.L))['E0', 1]
-      , E_0_SD =        ##<< Standard deviation of E0
+      , E_0_SD =
         coef(summary(NLS.L))['E0', 2]
-      , E_0_trim =      ##<< Estimate of temperature sensitivity
-        ## ("activation energy") in Kelvin (degK) for trimmed dataset
+      , E_0_trim =
         coef(summary(NLS_trim.L))['E0', 1]
-      , E_0_trim_SD =   ##<< Standard deviation of E_0_trim
+      , E_0_trim_SD =
         coef(summary(NLS_trim.L))['E0', 2]
-      ##end<<
     )
     # Note on other tested algorithms:
     # Standard require(stats) nls with PORT algorithm and lower and upper bounds
@@ -493,21 +552,35 @@ fOptimSingleE0 <- function(
   res
 }
 
+#' Estimate temperature sensitivity E_0 using Levenberg-Marquard optimization
+#' Estimate temperature sensitivity E_0 of \code{\link{fLloydTaylor}} for a
+#' single time series
+#' using Levenberg-Marquard optimization.
+#' @param NEEnight (Original) nighttime ecosystem carbon flux, i.e.
+#' respiration vector
+#' @param TempKelvin (Original) air or soil temperature vector (degC)
+#' @param TRef Reference temperature in Kelvin (degK) used
+#' in \code{fLloydTaylor} for regressing Flux and Temperature
+#' @param percTrim Percentile to trim residual (%)
+#' @param recoverOnError Set to TRUE to debug errors instead of catching them
+#' @param algorithm optimization algorithm used (see nlsLM from package minpack.lm)
+#' @return Numeric vector with following components:
+#' \item{R_ref}{Estimate of respiration rate at reference temperature}
+#' \item{R_ref_SD}{Standard deviation of R_ref}
+#' \item{E_0}{Estimate of temperature sensitivity
+#' ("activation energy") in Kelvin (degK) for untrimmed dataset}
+#' \item{E_0_SD}{Standard deviation of E_0}
+#' \item{E_0_trim}{Estimate of temperature sensitivity
+#' ("activation energy") in Kelvin (degK) for trimmed dataset}
+#' \item{E_0_trim_SD}{Standard deviation of E_0_trim}
+#' @noRd
 fOptimSingleE0_Lev <- function(
-  ##title<<
-  ## Estimate temperature sensitivity E_0 using Levenberg-Marquard optimization
-  ##description<<
-  ## Estimate temperature sensitivity E_0 of \code{\link{fLloydTaylor}} for a
-  ## single time series
-  ## using Levenberg-Marquard optimization.
-  NEEnight	 	##<< (Original) nighttime ecosystem carbon flux, i.e.
-  ## respiration vector
-  , TempKelvin	##<< (Original) air or soil temperature vector (degC)
-  , TRef #= 273.15 + 15   ##<< Reference temperature in Kelvin (degK) used
-  ## in \code{fLloydTaylor} for regressing Flux and Temperature
-  , percTrim = 5      	##<< Percentile to trim residual (%)
-  , recoverOnError = FALSE	##<< Set to TRUE to debug errors instead of catching them
-  , algorithm = 'LM' 	##<< optimization algorithm used (see nlsLM from package minpack.lm)
+  NEEnight
+  , TempKelvin
+  , TRef #= 273.15 + 15
+  , percTrim = 5
+  , recoverOnError = FALSE
+  , algorithm = 'LM'
 ) {
   if (!requireNamespace('minpack.lm') ) stop(
     "Need to install package minpack.lm before using LM optimization.")
@@ -535,23 +608,19 @@ fOptimSingleE0_Lev <- function(
       , start = coef(NLS.L)
       #, start = list(R_ref = 2, E_0 = 200)
     )
-    ##value<< Numeric vector with following components:
     res <- c(
-      R_ref =           ##<< Estimate of respiration rate at reference temperature
+      R_ref =
         coef(summary(NLS.L))['R_ref', 1]
-      , R_ref_SD =      ##<< Standard deviation of R_ref
+      , R_ref_SD =
         coef(summary(NLS.L))['R_ref', 2]
-      , E_0 =           ##<< Estimate of temperature sensitivity
-        ## ("activation energy") in Kelvin (degK) for untrimmed dataset
+      , E_0 =
         coef(summary(NLS.L))['E_0', 1]
-      , E_0_SD =        ##<< Standard deviation of E_0
+      , E_0_SD =
         coef(summary(NLS.L))['E_0', 2]
-      , E_0_trim =      ##<< Estimate of temperature sensitivity
-        ## ("activation energy") in Kelvin (degK) for trimmed dataset
+      , E_0_trim =
         coef(summary(NLS_trim.L))['E_0', 1]
-      , E_0_trim_SD =   ##<< Standard deviation of E_0_trim
+      , E_0_trim_SD =
         coef(summary(NLS_trim.L))['E_0', 2]
-      ##end<<
     )
   }, error = function(e) {
     if (isTRUE(recoverOnError) ) recover()
@@ -561,45 +630,59 @@ fOptimSingleE0_Lev <- function(
   res
 }
 
+#' Estimation of the temperature sensitivity E_0
+#' Estimation of the temperature sensitivity E_0 from regression of
+#' \code{\link{fLloydTaylor}} for short periods
+#' @details The coefficient E0 is estimated for windows with a length of
+#' \code{WinDays} days, for successive periods in steps of \code{DayStep}
+#' days. Only those windows with a sufficient number or records and with a
+#' sufficient temperature range \code{TempRange} are used for the
+#' \code{\link{fLloydTaylor}} regression of E0 using the optimization
+#' \code{\link{fOptimSingleE0}}. Unreasonable estimates are discarded (95%
+#' confidence interval inside \code{MinE0} and \code{MaxE0}) and the
+#' others are ordered by their standard deviations. The mean across the best (=
+#' lowest standard deviation) E0 estimates is reported with \code{NumE0}
+#' defining the number of best estimates to use.
+#' Take average of the three E_0 with lowest standard deviation
+#' @param NightFlux (Original) nighttime ecosystem carbon flux, i.e.
+#' respiration vector
+#' @param Temp (Original) air or soil temperature vector (degC)
+#' @param DayCounter Integer specifying the day of each record
+#' @param WinDays Window size for \code{\link{fLloydTaylor}} regression in days
+#' @param DayStep Window step for \code{\link{fLloydTaylor}} regression in days
+#' @param TempRange Threshold temperature range-width in Kelvin
+#' to start regression
+#' @param TempRange.n deprecated, use TempRange
+#' @param percTrim Percentile to trim residual (%)
+#' @param NumE0 Number of best E_0's to average over
+#' @param MinE0 Minimum E0 for validity check
+#' @param MaxE0 Maximum E0 for validity check
+#' @param TRef Reference temperature in Kelvin (degK) used
+#' in \code{fLloydTaylor} for regressing Flux and Temperature
+#' @param CallFunction Name of function called from
+#' @param optimAlgorithm optimization algorithm used
+#' (see \code{\link{nls}}) or 'LM' for Levenberg-Marquard
+#' (see nlsLM from package minpack.lm)
+#' @return Estimated scalar temperature sensitivity (E_0, degK)
+#' @noRd
 fRegrE0fromShortTerm = function(
-  ##title<<
-  ## Estimation of the temperature sensitivity E_0
-  ##description<<
-  ## Estimation of the temperature sensitivity E_0 from regression of
-  ## \code{\link{fLloydTaylor}} for short periods
-  NightFlux		    ##<< (Original) nighttime ecosystem carbon flux, i.e.
-  ## respiration vector
-  , Temp       ##<< (Original) air or soil temperature vector (degC)
-  , DayCounter 	  ##<< Integer specifying the day of each record
-  , WinDays = 7     ##<< Window size for \code{\link{fLloydTaylor}} regression in days
-  , DayStep = 5     ##<< Window step for \code{\link{fLloydTaylor}} regression in days
-  , TempRange = TempRange.n ##<< Threshold temperature range-width in Kelvin
-  ## to start regression
-  , TempRange.n = 5   ##<< deprecated, use TempRange
-  , percTrim = 5        ##<< Percentile to trim residual (%)
-  , NumE0 = 3      ##<< Number of best E_0's to average over
-  , MinE0 = 30  		##<< Minimum E0 for validity check
-  , MaxE0 = 450	  ##<< Maximum E0 for validity check
-  , TRef	#= 273.15 + 15   ##<< Reference temperature in Kelvin (degK) used
-  ## in \code{fLloydTaylor} for regressing Flux and Temperature
-  , CallFunction = ''  ##<< Name of function called from
-  , optimAlgorithm = 'default'   ##<< optimization algorithm used
-  ## (see \code{\link{nls}}) or 'LM' for Levenberg-Marquard
-  ## (see nlsLM from package minpack.lm)
+  NightFlux
+  , Temp
+  , DayCounter
+  , WinDays = 7
+  , DayStep = 5
+  , TempRange = TempRange.n
+  , TempRange.n = 5
+  , percTrim = 5
+  , NumE0 = 3
+  , MinE0 = 30
+  , MaxE0 = 450
+  , TRef	#= 273.15 + 15
+  , CallFunction = ''
+  , optimAlgorithm = 'default'
 ) {
   if (!missing(TempRange.n)) warning(
     "Argument TempRange.n has been deprecated. Use TempRange instead.")
-  ##details<<
-  ##The coefficient E0 is estimated for windows with a length of
-  ##\code{WinDays} days, for successive periods in steps of \code{DayStep}
-  ##days. Only those windows with a sufficient number or records and with a
-  ##sufficient temperature range \code{TempRange} are used for the
-  ##\code{\link{fLloydTaylor}} regression of E0 using the optimization
-  ##\code{\link{fOptimSingleE0}}. Unreasonable estimates are discarded (95%
-  ##confidence interval inside \code{MinE0} and \code{MaxE0}) and the
-  ##others are ordered by their standard deviations. The mean across the best (=
-  ##lowest standard deviation) E0 estimates is reported with \code{NumE0}
-  ##defining the number of best estimates to use.
   #
   # Regression settings
   #NLSRes.F <- data.frame(NULL) #Results of non-linear regression
@@ -648,8 +731,6 @@ fRegrE0fromShortTerm = function(
   #
   # Sort data frame for smallest standard deviation
   NLSsort.F <- NLSRes.F[order(NLSRes.F$E_0_trim_SD_ok), ] # ordered data.frame
-  ##details<<
-  ## Take average of the three E_0 with lowest standard deviation
   E_0_trim.n <- round(mean(NLSsort.F$E_0_trim_ok[1:NumE0]), digits = 2)
   #
   # Abort flux partitioning if regression of E_0 failed
@@ -665,26 +746,33 @@ fRegrE0fromShortTerm = function(
     return(-111)
   }
   E_0_trim.n
-  ##value<<
-  ## Estimated scalar temperature sensitivity (E_0, degK)
 }
 
-
+#' sEddyProc$sRegrE0fromShortTerm - Estimation of the temperature sensitivity E_0
+#' Estimation of the temperature sensitivity E_0 from regression of
+#' \code{\link{fLloydTaylor}}
+#' for short periods by calling \code{fRegrE0fromShortTerm}
+#' @details For further details see \code{fRegrE0fromShortTerm}.
+#' \describe{ \item{Debugging control}{
+#' When supplying a finite scalar value \code{debug$fixedE0}, then this value
+#' is used instead of the temperature sensitivity E_0 from short term data.
+#' }}
+#' @param NightFluxVar Variable with (original) nighttime ecosystem carbon flux,
+#' i.e. respiration
+#' @param TempVar Variable with (original) air or soil temperature (degC)
+#' @param ... Parameters passed to \code{fRegrE0fromShortTerm}
+#' @param CallFunction Name of function called from
+#' @param debug List with controls for debugging, see details
+#' @return Data vector with (constant) temperature sensitivity (E_0, degK)
+#' On failure, all entries are set to -111
+#' @noRd
 sEddyProc_sRegrE0fromShortTerm <- function(
-  ##title<<
-  ## sEddyProc$sRegrE0fromShortTerm - Estimation of the temperature sensitivity E_0
-  ##description<<
-  ## Estimation of the temperature sensitivity E_0 from regression of
-  ## \code{\link{fLloydTaylor}}
-  ## for short periods by calling \code{fRegrE0fromShortTerm}
-  NightFluxVar   ##<< Variable with (original) nighttime ecosystem carbon flux,
-  ## i.e. respiration
-  , TempVar   ##<< Variable with (original) air or soil temperature (degC)
-  , ...				  ##<< Parameters passed to \code{fRegrE0fromShortTerm}
-  , CallFunction = ''    ##<< Name of function called from
-  , debug = list(fixedE0 = NA) ##<< List with controls for debugging, see details
+  NightFluxVar
+  , TempVar
+  , ...
+  , CallFunction = ''
+  , debug = list(fixedE0 = NA)
 ) {
-  ##details<< For further details see \code{fRegrE0fromShortTerm}.
   #
   # Check if specified columns are numeric
   SubCallFunc.s <- paste(CallFunction, 'sRegrE0fromShortTerm', sep = ':::')
@@ -692,10 +780,6 @@ sEddyProc_sRegrE0fromShortTerm <- function(
   fCheckColNames(sDT, c(NightFluxVar, TempVar), SubCallFunc.s)
   fCheckColNum(sDT, c(NightFluxVar, TempVar), SubCallFunc.s)
   #
-  ##details<< \describe{ \item{Debugging control}{
-  ## When supplying a finite scalar value \code{debug$fixedE0}, then this value
-  ## is used instead of the temperature sensitivity E_0 from short term data.
-  ## }}
   if ( (length(debug$fixedE0) != 0) && is.finite(debug$fixedE0) ) {
     E_0_trim.n <- debug$fixedE0[1]
     message(
@@ -734,38 +818,44 @@ sEddyProc_sRegrE0fromShortTerm <- function(
   attr(E_0.V.n, 'units') <- 'degK'
 
   E_0.V.n
-  ##value<<
-  ## Data vector with (constant) temperature sensitivity (E_0, degK)
-  ## On failure, all entries are set to -111
 }
 sEddyProc$methods(sRegrE0fromShortTerm = sEddyProc_sRegrE0fromShortTerm)
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc_sRegrRref
+#' Estimation of the reference periods respiration Rref of \code{\link{fLloydTaylor}}
+#' @details While parameter E0 in the Temperature-Respiration relationship
+#' (\code{\link{fLloydTaylor}}) is kept konstant,
+#' parameter Rref is allowed to change with time.
+#' This method estimates Rref for a series of time windows of length
+#' 2 *\code{WinDays} + 1 days
+#' shifted by \code{DayStep} days.
+#' For some of the windows, it maybe not be possible to estimate Rref.
+#' These missing values are filled by linear
+#' interpolation by function \code{\link{fInterpolateGaps}}.
+#' @param NightFluxVar Variable with (original) nighttime ecosystem carbon flux,
+#' i.e. respiration
+#' @param TempVar Variable with (original) air or soil temperature (degC)
+#' @param E0Var Temperature sensitivity E_0 estimated with
+#' \code{sEddyProc_sRegrE0fromShortTerm}
+#' @param TRef Reference temperature in Kelvin (degK)
+#' used in \code{fLloydTaylor} for regressing Flux and Temperature
+#' @param WinDays Window size for \code{\link{fLloydTaylor}} regression in days
+#' @param DayStep Window step for \code{\link{fLloydTaylor}} regression in days
+#' @param CallFunction Name of function called from
+#' @return Data vector (length number of windows) with reference
+#' respiration (R_ref, flux units)
+#' @noRd
 sEddyProc_sRegrRref <- function(
-  ### Estimation of the reference periods respiration Rref of \code{\link{fLloydTaylor}}
-  NightFluxVar     ##<< Variable with (original) nighttime ecosystem carbon flux,
-  ## i.e. respiration
-  , TempVar     ##<< Variable with (original) air or soil temperature (degC)
-  , E0Var         ##<< Temperature sensitivity E_0 estimated with
-  ## \code{sEddyProc_sRegrE0fromShortTerm}
-  , TRef #= 273.15 + 15   ##<< Reference temperature in Kelvin (degK)
-  ## used in \code{fLloydTaylor} for regressing Flux and Temperature
-  , WinDays = 3 ##<< Window size for \code{\link{fLloydTaylor}} regression in days
-  , DayStep = 4 ##<< Window step for \code{\link{fLloydTaylor}} regression in days
-  , CallFunction = ''    ##<< Name of function called from
+  NightFluxVar
+  , TempVar
+  , E0Var
+  , TRef #= 273.15 + 15
+  , WinDays = 3
+  , DayStep = 4
+  , CallFunction = ''
 ) {
-  ##details<<
-  ## While parameter E0 in the Temperature-Respiration relationship
-  ## (\code{\link{fLloydTaylor}}) is kept konstant,
-  ## parameter Rref is allowed to change with time.
-  ## This method estimates Rref for a series of time windows of length
-  ## 2 *\code{WinDays} + 1 days
-  ## shifted by \code{DayStep} days.
-  ##
-  ## For some of the windows, it maybe not be possible to estimate Rref.
-  ## These missing values are filled by linear
-  ## interpolation by function \code{\link{fInterpolateGaps}}.
   # Check if specified columns are numeric
   SubCallFunc <- paste(CallFunction, 'sRegrRref', sep = ':::')
   sDT <- cbind(.self$sDATA, .self$sTEMP)
@@ -851,10 +941,6 @@ sEddyProc_sRegrRref <- function(
     'Regression of reference temperature R_ref for '
     , sum(!is.na(LMRes.F$R_ref_ok)), ' periods.')
   Rref
-  ##value<<
-  ## Data vector (length number of windows) with reference
-  ## respiration (R_ref, flux units)
 }
 sEddyProc$methods(sRegrRref = sEddyProc_sRegrRref)
-
 

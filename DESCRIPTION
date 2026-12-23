@@ -9,7 +9,7 @@ Authors@R: c( person( "Department for Biogeochemical Integration at MPI-BGC, Jen
               ,person( "Olaf", "Menzer", role=c("ctb"), email="omenzer@bgc-jena.mpg.de" )
               ,person( "Mirco", "Migliavacca", role=c("aut"), email="mmiglia@bgc-jena.mpg.de" )
               ,person( "Kerstin", "Sickel", role=c("ctb","trl"), email="ksickel@bgc-jena.mpg.de" )
-              ,person( "Ladislav", "<U+0160>igut", role=c("ctb"), email="sigut.l@czechglobe.cz" )
+              ,person( "Ladislav", "Šigut", role=c("ctb"), email="sigut.l@czechglobe.cz" )
               )
 Description: Standard and extensible Eddy-Covariance data post-processing 
   (Wutzler et al. (2018) <doi:10.5194/bg-15-5015-2018>)
@@ -61,10 +61,12 @@ Collate:
     'LRC_rectangular.R'
     'PartitioningLasslop10.R'
     'PartitioningLasslop10Nighttime.R'
+    'REddyProc-package.R'
     'RcppExports.R'
+    'data.R'
     'estimate_vpd_from_dew.R'
     'imports.R'
     'logitnorm.R'
     'variableNames.R'
     'zzzDebugCode.R'
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2

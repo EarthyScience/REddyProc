@@ -39,11 +39,16 @@ NULL
 # https://www.r-bloggers.com/re-exporting-the-magrittr-pipe-operator/
 
 # does not work without rd roclet
+#' Pipe operator
+#'
 #' re-export magrittr pipe operator
 #'
+#' @seealso \code{\link{REddyProc-package}}
 #' @importFrom magrittr %>%
 #' @name %>%
 #' @rdname pipe
+#' @usage lhs \%>\% rhs
+#' @keywords internal
 #' @export
 NULL
 #"%>%" <- magrittr::"%>%"

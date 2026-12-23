@@ -21,6 +21,7 @@ dts <- EProc$sINFO$DTS
 
 test_that("plotting NEE with class method",{
   EProc$sPlotFingerprintY("NEE", Year = 1998)
+  expect_equal("code ran", "code ran")
 })
 
 test_that("plotting NEE with different range",{
@@ -28,36 +29,43 @@ test_that("plotting NEE with different range",{
     "NEE", Year = 1998,
     valueLimits = quantile(EProc$sDATA$NEE,
                            prob = c( 0.05, 0.99), na.rm = TRUE))
+  expect_equal("code ran", "code ran")
 })
 
 
 test_that("plotting legend only",{
   EProc$sPlotFingerprintY("NEE", Year = 1998, onlyLegend = TRUE)
+  expect_equal("code ran", "code ran")
 })
 
 test_that("plotting NEE",{
   sEddyProc_sPlotFingerprintY("NEE", Year = 1998, data = data, dts = dts)
+  expect_equal("code ran", "code ran")
 })
 
 test_that("plotting NEE with Inf-values",{
   data2 <- data
   data2$NEE[5:10][is.finite(data2$NEE[5:10])] <- Inf
   sEddyProc_sPlotFingerprintY("NEE", Year = 1998, data = data2, dts = dts)
+  expect_equal("code ran", "code ran")
 })
 
 test_that("plotting NEE to pdf",{
   skip_on_cran()
   EProc$sPlotFingerprint("NEE", Dir = tempdir())
+  expect_equal("code ran", "code ran")
 })
 
 test_that("plot diurnal cycle of NEE to pdf",{
   skip_on_cran()
   EProc$sPlotDiurnalCycle("NEE", Dir = tempdir())
+  expect_equal("code ran", "code ran")
 })
 
 test_that("sPlotHHFluxes",{
   skip_on_cran()
   EProc$sPlotHHFluxes("NEE", Dir = tempdir())
+  expect_equal("code ran", "code ran")
 })
 
 test_that("compute_daily_mean",{
@@ -90,6 +98,7 @@ test_that("sPlotDailySums",{
   REddyProc:::sEddyProc_sPlotDailySumsY("NEE", Year=1998, data=df, dts=48)
   #
   EProc$sPlotDailySums("NEE", Dir = tempdir())
+  expect_equal("code ran", "code ran")
 })
 
 test_that("sPlotDailySums",{
@@ -98,6 +107,7 @@ test_that("sPlotDailySums",{
   REddyProc:::sEddyProc_sPlotDailySumsY("NEE", Year=1998, data=df, dts=48)
   #
   EProc$sPlotDailySums("NEE", Dir = tempdir())
+  expect_equal("code ran", "code ran")
 })
 
 test_that("sPlotFingerprintY with all missing: error caught",{
@@ -106,6 +116,7 @@ test_that("sPlotFingerprintY with all missing: error caught",{
   EProc2 <- sEddyProc$new('DE-Tha', data2, c('NEE','Rg', 'Tair', 'VPD'))
   suppressWarnings(EProc2$sPlotFingerprintY("NEE", Year = 1999))
   suppressWarnings(EProc2$sPlotFingerprint("NEE", Dir=tempdir()))
+  expect_equal("code ran", "code ran")
 })
 
 

@@ -7,21 +7,26 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Internal helper functions
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#' sEddyProc - Internal function
+#' Set title of plot.
+#' @param Var.s Variable to plot
+#' @param QFVar.s Quality flag of variable to be filled
+#' @param QFValue.n Value of quality flag for data to plot
+#' @param Name.s Name of plot
+#' @param unit.s unit string, defaults to attribute of the variable
+#' @param data data.frame with variables to plot
+#' @return String with plot title
+#' @author KS, AMM
+#' @noRd
 .sEddyProc_sxSetTitle <- function(
-  ##title<<
-  ## sEddyProc - Internal function
-  ##description<<
-  ## Set title of plot.
-  Var.s               ##<< Variable to plot
-  , QFVar.s = 'none'     ##<< Quality flag of variable to be filled
-  , QFValue.n = NA_real_ ##<< Value of quality flag for data to plot
-  , Name.s             ##<< Name of plot
-  , unit.s =		##<< unit string, defaults to attribute of the variable
+  Var.s
+  , QFVar.s = 'none'
+  , QFValue.n = NA_real_
+  , Name.s
+  , unit.s =
     attr(data[, Var.s], 'units')
-  , data = cbind(sDATA, sTEMP)   ##<< data.frame with variables to plot
+  , data = cbind(sDATA, sTEMP)
 ) {
-  ##author<<
-  ## KS, AMM
   'Set title of plot'
   # Check for unit of variable
   if (fCheckValString(unit.s) && unit.s != '[#]'  && unit.s != '--') unit.s <-
@@ -35,34 +40,45 @@
       }
 
       return(Title.s)
-      ##value<<
-      ## String with plot title
 }
 sEddyProc$methods(.sxSetTitle = .sEddyProc_sxSetTitle)
 
-
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc - Internal function
+#' Open graphics device.
+#' @details Not all formats are supported on all platforms. The \code{png} will
+#' not work on unix without X-system. However
+#' there might be cairo support be built into R, allowing to use
+#' the 'cairo-png' format.
+#' @param Var.s Variable to plot
+#' @param QFVar.s Quality flag of variable to be filled
+#' @param QFValue.n Value of quality flag for data to plot
+#' @param PlotType.s Internal plot type
+#' @param WInch.n Width in inch
+#' @param HInch.n Height in inch
+#' @param Format.s Graphics format ('png' or 'pdf' or 'cairo-png')
+#' @param Dir.s Directory for plotting
+#' @param CallFunction.s Name of function called from
+#' @param DotsPerInc.n Number of dots per inch for converting width
+#' and height to pixels on png output
+#' @param data data.frame with variables to plot
+#' @return Name of opened graphics device
+#' @author AMM, KS, TW
+#' @noRd
 .sEddyProc_sxOpenPlot <- function(
-  ##title<<
-  ## sEddyProc - Internal function
-  ##description<<
-  ## Open graphics device.
-  Var.s               ##<< Variable to plot
-  , QFVar.s            ##<< Quality flag of variable to be filled
-  , QFValue.n          ##<< Value of quality flag for data to plot
-  , PlotType.s         ##<< Internal plot type
-  , WInch.n            ##<< Width in inch
-  , HInch.n            ##<< Height in inch
-  , Format.s           ##<< Graphics format ('png' or 'pdf' or 'cairo-png')
-  , Dir.s              ##<< Directory for plotting
-  , CallFunction.s = ''  ##<< Name of function called from
-  , DotsPerInc.n = 72	  ##<< Number of dots per inch for converting width
-  ## and height to pixels on png output
-  , data = cbind(sDATA, sTEMP)   ##<< data.frame with variables to plot
+  Var.s
+  , QFVar.s
+  , QFValue.n
+  , PlotType.s
+  , WInch.n
+  , HInch.n
+  , Format.s
+  , Dir.s
+  , CallFunction.s = ''
+  , DotsPerInc.n = 72
+  , data = cbind(sDATA, sTEMP)
 ) {
-  ##author<<
-  ## AMM, KS, TW
   'Open graphics device.'
   # Check if variable names exist and numeric before opening plot
   SubCallFunc.s <- paste(CallFunction.s, '.self$.sxOpenPlot', sep = ':::')
@@ -81,12 +97,6 @@ sEddyProc$methods(.sxSetTitle = .sEddyProc_sxSetTitle)
     'png' else Format.s
   PlotFile.s <- fSetFile(paste(FileName.s, '.', FileExtension.s, sep = '')
                          , Dir.s, F, SubCallFunc.s)
-
-  ##details<<
-  ## Not all formats are supported on all platforms. The \code{png} will
-  ## not work on unix without X-system. However
-  ## there might be cairo support be built into R, allowing to use
-  ## the 'cairo-png' format.
 
   # Prepare the name and open the plot output file
   if (Format.s == 'png') {
@@ -107,23 +117,19 @@ sEddyProc$methods(.sxSetTitle = .sEddyProc_sxSetTitle)
   }
   devAskNewPage(ask = FALSE)  # to prevent asking Return
   PlotFile.s
-  ##value<<
-  ## Name of opened graphics device
 }
 sEddyProc$methods(.sxOpenPlot = .sEddyProc_sxOpenPlot)
 
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc - Internal function
+#' Close screens and save graphics device to file.
+#' @param PlotFile.s Name of opened graphics device
+#' @author KS, AMM
+#' @noRd
 .sEddyProc_sxClosePlot <- function(
-  ##title<<
-  ## sEddyProc - Internal function
-  ##description<<
-  ## Close screens and save graphics device to file.
-  PlotFile.s          ##<< Name of opened graphics device
+  PlotFile.s
 ) {
-  ##author<<
-  ## KS, AMM
   'Close screens and save graphics device to file'
   # Close screen
   close.screen(all.screens = TRUE)
@@ -133,36 +139,55 @@ sEddyProc$methods(.sxOpenPlot = .sEddyProc_sxOpenPlot)
 }
 sEddyProc$methods(.sxClosePlot = .sEddyProc_sxClosePlot)
 
+#' sEddyProc sPlotFingerprintY
+#'
+#' Plot fingerprint for a single year scaled to all data.
+#' @param Var Variable to plot
+#' @param QFVar Quality
+#' flag of variable to be filled
+#' @param QFValue Value
+#' of quality flag for data to plot
+#' @param Year Year to plot
+#' @param onlyLegend Plot
+#' only legend
+#' @param colors Color palette
+#' for fingerprint plot
+#' (can be also defined by user), i.e. color scale argument to
+#' \code{\link{image}}
+#' @param valueLimits values outside this range
+#' will be set to the range borders to avoid distorting colour scale
+#' e.g. \code{valueLimits = quantile(EddyProc.C$sDATA$NEE, prob = c(
+#' 0.05, 0.95), na.rm = TRUE)}
+#' @param data data.frame with variables to plot
+#' @param dts numeric integer of hours in day
+#' @param Var.s deprecated
+#' @param QFVar.s deprecated
+#' @param QFValue.n deprecated
+#' @param Year.i deprecated
+#' @param Legend.b deprecated
+#' @param Col.V deprecated
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author AMM, KS, TW
 #' @export
 sEddyProc_sPlotFingerprintY <- function(
-  ### Plot fingerprint for a single year scaled to all data.
-  Var = Var.s               ##<< Variable to plot
-  , QFVar = 'none'          ##<< Quality
-  ##  flag of variable to be filled
-  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_ ##<< Value
-  ## of quality flag for data to plot
-  , Year = Year.i             ##<< Year to plot
-  , onlyLegend = if (!missing(Legend.b)) Legend.b else  F         ##<< Plot
-  ## only legend
-  , colors =	if (!missing(Col.V)) Col.V else 	##<< Color palette
-    ## for fingerprint plot
-    ## (can be also defined by user), i.e. color scale argument to
-    ## \code{\link{image}}
+  Var = Var.s
+  , QFVar = 'none'
+  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_
+  , Year = Year.i
+  , onlyLegend = if (!missing(Legend.b)) Legend.b else  F
+  , colors =	if (!missing(Col.V)) Col.V else
     colorRampPalette(c(
       '#00007F', 'blue', '#007FFF', 'cyan', '#7FFF7F'
       , 'yellow', '#FF7F00', 'red', '#7F0000'))(50)
-  , valueLimits = range(Plot.V.n, na.rm = TRUE)	##<< values outside this range
-  ## will be set to the range borders to avoid distorting colour scale
-  ## e.g. \code{valueLimits = quantile(EddyProc.C$sDATA$NEE, prob = c(
-  ## 0.05, 0.95), na.rm = TRUE)}
-  , data = cbind(sDATA, sTEMP)   ##<< data.frame with variables to plot
-  , dts = sINFO$DTS              ##<< numeric integer of hours in day
-  , Var.s   ##<< deprecated
-  , QFVar.s ##<< deprecated
-  , QFValue.n ##<< deprecated
-  , Year.i      ##<< deprecated
-  , Legend.b ##<< deprecated
-  , Col.V ##<< deprecated
+  , valueLimits = range(Plot.V.n, na.rm = TRUE)
+  , data = cbind(sDATA, sTEMP)
+  , dts = sINFO$DTS
+  , Var.s
+  , QFVar.s
+  , QFValue.n
+  , Year.i
+  , Legend.b
+  , Col.V
 ) {
   if (!missing(QFVar.s)) QFVar <- QFVar.s
   varNamesDepr <- c("Var.s","QFVar.s","QFValue.n","Year.i","Legend.b","Col.V")
@@ -174,8 +199,6 @@ sEddyProc_sPlotFingerprintY <- function(
     "Argument names ",paste(varNamesDepr[iDepr], collapse = ",")
     ," have been deprecated."
     ," Please, use instead ", paste(varNamesNew[iDepr], collapse = ","))
-  ##author<<
-  ## AMM, KS, TW
   # Set plot contents
   Data.V.n <- fSetQF(data, Var, QFVar, QFValue, 'sPlotFingerprintY')
   # Scale to all data
@@ -258,24 +281,38 @@ sEddyProc_sPlotFingerprintY <- function(
 }
 sEddyProc$methods(sPlotFingerprintY = sEddyProc_sPlotFingerprintY)
 
-
+#' sEddyProc sPlotFingerprint
+#'
+#' Generates fingerprint in file
+#' @param Var Variable to plot
+#' @param QFVar Quality flag of variable to be filled
+#' @param QFValue Value of
+#' quality flag for data to plot
+#' @param Format Graphics
+#' file format (e.g. 'pdf', 'png')
+#' @param Dir Directory
+#' for plotting
+#' @param ... further arguments to \code{\link{sEddyProc_sPlotFingerprintY}}
+#' @param Var.s Variable to plot
+#' @param QFVar.s Quality flag of variable to be filled
+#' @param QFValue.n Value of quality flag for data to plot
+#' @param Format.s Graphics file format (e.g. 'pdf', 'png')
+#' @param Dir.s Directory for plotting
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author KS, AMM
 #' @export
 sEddyProc_sPlotFingerprint <- function(
-  ### Generates fingerprint in file
-  Var = Var.s               ##<< Variable to plot
-  , QFVar = 'none'     ##<< Quality flag of variable to be filled
-  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_ ##<< Value of
-  ## quality flag for data to plot
-  , Format = if (!missing(Format.s)) Format.s else 'pdf'     ##<< Graphics
-  ## file format (e.g. 'pdf', 'png')
-  , Dir = if (!missing(Dir.s)) Dir.s else 'plots'      ##<< Directory
-  ## for plotting
-  , ...				##<< further arguments to \code{\link{sEddyProc_sPlotFingerprintY}}
-  , Var.s               ##<< Variable to plot
-  , QFVar.s = 'none'     ##<< Quality flag of variable to be filled
-  , QFValue.n = NA_real_ ##<< Value of quality flag for data to plot
-  , Format.s = 'pdf'     ##<< Graphics file format (e.g. 'pdf', 'png')
-  , Dir.s = 'plots'      ##<< Directory for plotting
+  Var = Var.s
+  , QFVar = 'none'
+  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_
+  , Format = if (!missing(Format.s)) Format.s else 'pdf'
+  , Dir = if (!missing(Dir.s)) Dir.s else 'plots'
+  , ...
+  , Var.s
+  , QFVar.s = 'none'
+  , QFValue.n = NA_real_
+  , Format.s = 'pdf'
+  , Dir.s = 'plots'
 ) {
   if (!missing(QFVar.s)) QFVar <- QFVar.s
   varNamesDepr <- c("Var.s","QFVar.s","QFValue.n","Format.s","Dir.s")
@@ -287,8 +324,6 @@ sEddyProc_sPlotFingerprint <- function(
     "Argument names ",paste(varNamesDepr[iDepr], collapse = ",")
     ," have been deprecated."
     ," Please, use instead ", paste(varNamesNew[iDepr], collapse = ","))
-  ##author<< KS, AMM
-  ##alias<< sPlotFingerprint
   # TEST: sPlotFingerprint('NEE'); sPlotFingerprint('NEE_f', 'NEE_fqc', 1)
   'Image with fingerprints of each year'
   # Calculate number of screens and width and heigth
@@ -313,30 +348,45 @@ sEddyProc_sPlotFingerprint <- function(
 }
 sEddyProc$methods(sPlotFingerprint = sEddyProc_sPlotFingerprint)
 
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Diurnal cycles
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sPlotDiurnalCycleM
+#'
+#' The diurnal cycles of a single month are plotted to the current device,
+#' scaled to all data. Each year is plotted as a different (coloured) line.
+#' @param Var Variable to plot
+#' @param QFVar Quality
+#' flag of variable to be filled
+#' @param QFValue Value
+#' of quality flag for data to plot
+#' @param Month Month to plot
+#' @param Legend Plot
+#' with legend
+#' @param data data.frame with variables to plot
+#' @param dts numeric integer
+#' @param Var.s Variable to plot
+#' @param QFVar.s Quality flag of variable to be filled
+#' @param QFValue.n Value of quality flag for data to plot
+#' @param Month.i Month to plot
+#' @param Legend.b Plot with legend
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author AMM, KS
 #' @export
 sEddyProc_sPlotDiurnalCycleM <- function(
-  ### The diurnal cycles of a single month are plotted to the current device,
-  ### scaled to all data. Each year is plotted as a different (coloured) line.
-  Var = Var.s               ##<< Variable to plot
-  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'     ##<< Quality
-  ##  flag of variable to be filled
-  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_ ##<< Value
-  ##  of quality flag for data to plot
-  , Month = Month.i            ##<< Month to plot
-  , Legend = if (!missing(Legend.b)) Legend.b else T         ##<< Plot
-  ##  with legend
-  , data = cbind(sDATA, sTEMP)   ##<< data.frame with variables to plot
-  , dts = sINFO$DTS              ##<< numeric integer
-  , Var.s               ##<< Variable to plot
-  , QFVar.s = 'none'     ##<< Quality flag of variable to be filled
-  , QFValue.n = NA_real_ ##<< Value of quality flag for data to plot
-  , Month.i            ##<< Month to plot
-  , Legend.b = T         ##<< Plot with legend
+  Var = Var.s
+  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'
+  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_
+  , Month = Month.i
+  , Legend = if (!missing(Legend.b)) Legend.b else T
+  , data = cbind(sDATA, sTEMP)
+  , dts = sINFO$DTS
+  , Var.s
+  , QFVar.s = 'none'
+  , QFValue.n = NA_real_
+  , Month.i
+  , Legend.b = T
 ) {
   varNamesDepr <- c("Var.s","QFVar.s","QFValue.n","Month.i","Legend.b")
   varNamesNew <- c("Var","QFVar","QFValue","Month","Legend")
@@ -347,8 +397,6 @@ sEddyProc_sPlotDiurnalCycleM <- function(
     "Argument names ",paste(varNamesDepr[iDepr], collapse = ",")
     ," have been deprecated."
     ," Please, use instead ", paste(varNamesNew[iDepr], collapse = ","))
-  ##author<<
-  ## AMM, KS
   # TEST: .sPlotDiurnalCycleM('NEE', 'none', NA, 10)
   'Plot diurnal cycles of specified month'
   # Set plot contents
@@ -413,24 +461,40 @@ sEddyProc$methods(.sPlotDiurnalCycleM = sEddyProc_sPlotDiurnalCycleM)
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sPlotDiurnalCycle
+#'
+#' Generates image in specified format ('pdf' or 'png') with diurnal cycles.
+#' @param Var Variable to plot
+#' @param QFVar Quality
+#' flag of variable to be filled
+#' @param QFValue Value
+#' of quality flag for data to plot
+#' @param Format Graphics
+#' file format (e.g. 'pdf', 'png')
+#' @param Dir Directory for plotting
+#' @param data data.frame with variables to plot
+#' @param dts numeric integer
+#' @param Var.s deprecated
+#' @param QFVar.s deprecated
+#' @param QFValue.n deprecated
+#' @param Format.s deprecated
+#' @param Dir.s deprecated
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author KS, AMM
 #' @export
 sEddyProc_sPlotDiurnalCycle <- function(
-  ### Generates image in specified format ('pdf' or 'png') with diurnal cycles.
-  Var = Var.s               ##<< Variable to plot
-  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'     ##<< Quality
-  ##  flag of variable to be filled
-  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_ ##<< Value
-  ##  of quality flag for data to plot
-  , Format = if (!missing(Format.s)) Format.s else 'pdf'     ##<< Graphics
-  ## file format (e.g. 'pdf', 'png')
-  , Dir = if (!missing(Dir.s)) Dir.s else 'plots'   ##<< Directory for plotting
-  , data = cbind(sDATA, sTEMP)   ##<< data.frame with variables to plot
-  , dts = sINFO$DTS              ##<< numeric integer
-  , Var.s   ##<< deprecated
-  , QFVar.s ##<< deprecated
-  , QFValue.n ##<< deprecated
-  , Format.s ##<< deprecated
-  , Dir.s ##<< deprecated
+  Var = Var.s
+  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'
+  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_
+  , Format = if (!missing(Format.s)) Format.s else 'pdf'
+  , Dir = if (!missing(Dir.s)) Dir.s else 'plots'
+  , data = cbind(sDATA, sTEMP)
+  , dts = sINFO$DTS
+  , Var.s
+  , QFVar.s
+  , QFValue.n
+  , Format.s
+  , Dir.s
 ) {
   varNamesDepr <- c("Var.s","QFVar.s","QFValue.n","Format.s","Dir.s")
   varNamesNew <- c("Var","QFVar","QFValue","Format","Dir")
@@ -441,7 +505,6 @@ sEddyProc_sPlotDiurnalCycle <- function(
     "Argument names ",paste(varNamesDepr[iDepr], collapse = ",")
     ," have been deprecated."
     ," Please, use instead ", paste(varNamesNew[iDepr], collapse = ","))
-  ##author<< KS, AMM
   # Open plot
   PlotType.s <- 'DC'
   WInch.n <- 15
@@ -481,26 +544,39 @@ sEddyProc_sPlotDiurnalCycle <- function(
 }
 sEddyProc$methods(sPlotDiurnalCycle = sEddyProc_sPlotDiurnalCycle)
 
-
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Yearly half-hourly fluxes with daily means
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sPlotHHFluxesY
+#'
+#' Plot half-hourly fluxes for a single year scaled to all data.
+#' @param Var Variable to plot
+#' @param QFVar Quality
+#' flag of variable to be filled
+#' @param QFValue Value
+#' of quality flag for data to plot
+#' @param Year Year to plot
+#' @param data data.frame with variables to plot
+#' @param dts numeric integer
+#' @param Var.s deprecated
+#' @param QFVar.s deprecated
+#' @param QFValue.n deprecated
+#' @param Year.i deprecated
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author AMM, KS
 #' @export
 sEddyProc_sPlotHHFluxesY <- function(
-  ### Plot half-hourly fluxes for a single year scaled to all data.
-  Var = Var.s               ##<< Variable to plot
-  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'     ##<< Quality
-  ##  flag of variable to be filled
-  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_ ##<< Value
-  ##  of quality flag for data to plot
-  , Year = Year.i             ##<< Year to plot
-  , data = cbind(sDATA, sTEMP)   ##<< data.frame with variables to plot
-  , dts = sINFO$DTS              ##<< numeric integer
-  , Var.s   ##<< deprecated
-  , QFVar.s ##<< deprecated
-  , QFValue.n ##<< deprecated
-  , Year.i      ##<< deprecated
+  Var = Var.s
+  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'
+  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_
+  , Year = Year.i
+  , data = cbind(sDATA, sTEMP)
+  , dts = sINFO$DTS
+  , Var.s
+  , QFVar.s
+  , QFValue.n
+  , Year.i
 ) {
   if (!missing(QFVar.s)) QFVar <- QFVar.s
   varNamesDepr <- c("Var.s","QFVar.s","QFValue.n","Year.i")
@@ -511,7 +587,6 @@ sEddyProc_sPlotHHFluxesY <- function(
     "Argument names ",paste(varNamesDepr[iDepr], collapse = ",")
     ," have been deprecated."
     ," Please, use instead ", paste(varNamesNew[iDepr], collapse = ","))
-  ##author<< AMM, KS
   # Set plot contents
   Data.V.n <- fSetQF(data, Var, QFVar, QFValue.n, 'sPlotHHFluxesY')
   FullYearData.F <- fExpandToFullYear(
@@ -564,25 +639,41 @@ sEddyProc_sPlotHHFluxesY <- function(
 }
 sEddyProc$methods(sPlotHHFluxesY = sEddyProc_sPlotHHFluxesY)
 
-
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sPlotHHFluxes
+#'
+#' Produce image-plot with half-hourly fluxes for each year
+#' @details Generates image in specified format ('pdf' or 'png') with
+#' half-hourly fluxes and their daily means,
+#' see also \code{\link{sEddyProc_sPlotHHFluxesY}}.
+#' @param Var Variable to plot
+#' @param QFVar Quality flag
+#' of variable to be filled
+#' @param QFValue Value
+#' of quality flag for data to plot
+#' @param Format Graphics
+#' file format (e.g. 'pdf', 'png')
+#' @param Dir Directory for plotting
+#' @param Var.s deprecated
+#' @param QFVar.s deprecated
+#' @param QFValue.n deprecated
+#' @param Format.s deprecated
+#' @param Dir.s deprecated
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author KS, AMM
 #' @export
 sEddyProc_sPlotHHFluxes <- function(
-  ### Produce image-plot with half-hourly fluxes for each year
-  Var = Var.s               ##<< Variable to plot
-  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'     ##<< Quality flag
-  ## of variable to be filled
-  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_ ##<< Value
-  ## of quality flag for data to plot
-  , Format = if (!missing(Format.s)) Format.s else 'pdf'     ##<< Graphics
-  ## file format (e.g. 'pdf', 'png')
-  , Dir = if (!missing(Dir.s)) Dir.s else 'plots'   ##<< Directory for plotting
-  , Var.s   ##<< deprecated
-  , QFVar.s ##<< deprecated
-  , QFValue.n ##<< deprecated
-  , Format.s ##<< deprecated
-  , Dir.s ##<< deprecated
+  Var = Var.s
+  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'
+  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_
+  , Format = if (!missing(Format.s)) Format.s else 'pdf'
+  , Dir = if (!missing(Dir.s)) Dir.s else 'plots'
+  , Var.s
+  , QFVar.s
+  , QFValue.n
+  , Format.s
+  , Dir.s
 ) {
   varNamesDepr <- c("Var.s","QFVar.s","QFValue.n","Format.s","Dir.s")
   varNamesNew <- c("Var","QFVar","QFValue","Format","Dir")
@@ -593,12 +684,6 @@ sEddyProc_sPlotHHFluxes <- function(
     "Argument names ",paste(varNamesDepr[iDepr], collapse = ",")
     ," have been deprecated."
     ," Please, use instead ", paste(varNamesNew[iDepr], collapse = ","))
-  ##details<<
-  ## Generates image in specified format ('pdf' or 'png') with
-  ## half-hourly fluxes and their daily means,
-  ## see also \code{\link{sEddyProc_sPlotHHFluxesY}}.
-  ##author<<
-  ## KS, AMM
   # TEST: sPlotHHFluxes('NEE')
   'Image with half-hourly fluxes for each year'
   # Open plot
@@ -625,36 +710,45 @@ sEddyProc_sPlotHHFluxes <- function(
 }
 sEddyProc$methods(sPlotHHFluxes = sEddyProc_sPlotHHFluxes)
 
-
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Daily sums with and without uncertainties
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sPlotDailySumsY
+#'
+#' This function first computes the average flux for each day.
+#' If the original unit is not "per day", then it need to be converted to
+#' "per day" by argument \code{timeFactor}.
+#' Furthermore, a change of the mass unit is provided by argument
+#' \code{massFactor}.
+#' The default parameters assume original units of mumol CO2 / m2 / second
+#' and convert to gC / m2 / day.
+#' The conversion factors allow plotting variables with different units
+#' @param Var (Filled) variable to plot
+#' @param VarUnc Uncertainty
+#' estimates for variable
+#' @param Year Year to plot
+#' @param timeFactor time
+#' conversion factor with default per second to per day
+#' @param massFactor mass
+#' conversion factor with default from mumol CO2 to g C
+#' @param unit unit
+#' of the daily sums
+#' @param dts numeric integer
+#' @param data data.frame with variables to plot
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author AMM, KS
 #' @export
 sEddyProc_sPlotDailySumsY <- function(
-   Var               ##<< (Filled) variable to plot
-  , VarUnc = 'none'    ##<< Uncertainty
-  ## estimates for variable
-  , Year              ##<< Year to plot
-  , timeFactor = 3600 * 24	##<< time
-  ## conversion factor with default per second to per day
-  , massFactor =  (44.0096 / 1e6) * (12.011 / 44.0096) ##<< mass
-    ## conversion factor with default from mumol CO2 to g C
-  , unit = 'gC/m2/day' ##<< unit
-  ##  of the daily sums
-  , dts = sINFO$DTS              ##<< numeric integer
-  , data = cbind(sDATA, sTEMP)   ##<< data.frame with variables to plot
+   Var
+  , VarUnc = 'none'
+  , Year
+  , timeFactor = 3600 * 24
+  , massFactor =  (44.0096 / 1e6) * (12.011 / 44.0096)
+  , unit = 'gC/m2/day'
+  , dts = sINFO$DTS
+  , data = cbind(sDATA, sTEMP)
 ) {
-  ##author<< AMM, KS
-  ##description<<
-  ## This function first computes the average flux for each day.
-  ## If the original unit is not "per day", then it need to be converted to
-  ## "per day" by argument \code{timeFactor}.
-  ## Furthermore, a change of the mass unit is provided by argument
-  ## \code{massFactor}.
-  ## The default parameters assume original units of mumol CO2 / m2 / second
-  ## and convert to gC / m2 / day.
-  ## The conversion factors allow plotting variables with different units
   # Set plot contents
   Data.V.n <- fSetQF(data, Var, 'none', NA, 'sPlotDailySumsY')
   FullYearData.F <- fExpandToFullYear(
@@ -753,32 +847,43 @@ plotDailySumsY_ <- function(DSum.V.d, CountMissingUnc.n, DoY.V.d, Year, unit, Va
   }
 }
 
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc$sPlotDailySums - Image with daily sums of each year
+#'
+#' Generates image in specified format ('pdf' or 'png') with daily sums,
+#' see also \code{\link{sEddyProc_sPlotDailySumsY}}.
+#' @param Var (Filled) variable to plot
+#' @param VarUnc Uncertainty
+#' estimates for variable
+#' @param Format Graphics
+#' file format ('pdf' or 'png')
+#' @param Dir Directory
+#' for plotting
+#' @param unit unit
+#' of the daily sums
+#' @param ... further arguments to \code{\link{sEddyProc_sPlotDailySumsY}},
+#' such as \code{timeFactor} and \code{massFactor}.
+#' @param Var.s deprecated
+#' @param VarUnc.s deprecated
+#' @param Format.s deprecated
+#' @param Dir.s deprecated
+#' @param unit.s deprecated
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author KS, AMM
 #' @export
 sEddyProc_sPlotDailySums <- function(
-  ##title<<
-  ## sEddyProc$sPlotDailySums - Image with daily sums of each year
-  ##description<<
-  ## Generates image in specified format ('pdf' or 'png') with daily sums,
-  ## see also \code{\link{sEddyProc_sPlotDailySumsY}}.
-  Var = Var.s               ##<< (Filled) variable to plot
-  , VarUnc = 'none'    ##<< Uncertainty
-  ## estimates for variable
-  , Format = if (!missing(Format.s)) Format.s else 'pdf'     ##<< Graphics
-  ##  file format ('pdf' or 'png')
-  , Dir = if (!missing(Dir.s)) Dir.s else 'plots'      ##<< Directory
-  ##  for plotting
-  , unit = if (!missing(unit.s)) unit.s else 'gC/m2/day' ##<< unit
-  ##  of the daily sums
-  , ...				##<< further arguments to \code{\link{sEddyProc_sPlotDailySumsY}},
-  ## such as \code{timeFactor} and \code{massFactor}.
-  , Var.s ##<< deprecated
-  , VarUnc.s ##<< deprecated
-  , Format.s ##<< deprecated
-  , Dir.s ##<< deprecated
-  , unit.s ##<< deprecated
+  Var = Var.s
+  , VarUnc = 'none'
+  , Format = if (!missing(Format.s)) Format.s else 'pdf'
+  , Dir = if (!missing(Dir.s)) Dir.s else 'plots'
+  , unit = if (!missing(unit.s)) unit.s else 'gC/m2/day'
+  , ...
+  , Var.s
+  , VarUnc.s
+  , Format.s
+  , Dir.s
+  , unit.s
 ) {
   if (!missing(VarUnc.s)) VarUnc <- VarUnc.s
   varNamesDepr <- c("Var.s","VarUnc.s","Format.s","Dir.s","unit.s")
@@ -790,7 +895,6 @@ sEddyProc_sPlotDailySums <- function(
     "Argument names ",paste(varNamesDepr[iDepr], collapse = ",")
     ," have been deprecated."
     ," Please, use instead ", paste(varNamesNew[iDepr], collapse = ","))
-  ##author<< KS, AMM
   # Open plot
   PlotType.s <- if (VarUnc == 'none') 'DSum' else 'DSumU'
   WInch.n <- 15
@@ -825,29 +929,40 @@ sEddyProc_sPlotDailySums <- function(
 }
 sEddyProc$methods(sPlotDailySums = sEddyProc_sPlotDailySums)
 
-
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ NEE vs UStar for diagnosing uStar Threshold estimation
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sPlotNEEVersusUStarForSeason
+#'
+#' Generates image in specified format ('pdf' or 'png')
+#' @param season string of season, i.e. time period to plot
+#' @param format string of Graphics file format ('pdf' or 'png')
+#' @param dir string of Directory for plotting
+#' @param UstarColName column name for UStar
+#' @param NEEColName column name for NEE
+#' @param TempColName column name for air temperature
+#' @param WInch width of the plot in inches, defaults to 16cm
+#' @param HInchSingle height of a subplot in inches, defaults to 6cm
+#' @param ... other arguments to \code{.plotNEEVersusUStarTempClass},
+#' such as xlab and ylab axis label strings
+#' @param data a
+#' data.frame with variables to plot
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author TW
 #' @export
 sEddyProc_sPlotNEEVersusUStarForSeason <- function(
-  ### Generates image in specified format ('pdf' or 'png')
-  season = levels(data$season)[1]	 ##<< string of season, i.e. time period to plot
-  , format = 'pdf'     ##<< string of Graphics file format ('pdf' or 'png')
-  , dir = 'plots'      ##<< string of Directory for plotting
-  , UstarColName = "Ustar"		##<< column name for UStar
-  , NEEColName = "NEE"			##<< column name for NEE
-  , TempColName = "Tair"		##<< column name for air temperature
-  , WInch = 16 * 0.394		##<< width of the plot in inches, defaults to 16cm
-  , HInchSingle = 6 * 0.394	##<< height of a subplot in inches, defaults to 6cm
-  , ...						##<< other arguments to \code{.plotNEEVersusUStarTempClass},
-  ## such as xlab and ylab axis label strings
-  , data = cbind(sDATA, sTEMP, sUSTAR_DETAILS$bins[,c("uStarBin","tempBin")]) ##<< a
-  ## data.frame with variables to plot
+  season = levels(data$season)[1]
+  , format = 'pdf'
+  , dir = 'plots'
+  , UstarColName = "Ustar"
+  , NEEColName = "NEE"
+  , TempColName = "Tair"
+  , WInch = 16 * 0.394
+  , HInchSingle = 6 * 0.394
+  , ...
+  , data = cbind(sDATA, sTEMP, sUSTAR_DETAILS$bins[,c("uStarBin","tempBin")])
 ) {
-  ##author<< TW
   # generate subset of data
   dsSeason <- subset(data, season == season)
   tempBinLevels <- sort(unique(dsSeason$tempBin))
@@ -885,7 +1000,6 @@ sEddyProc_sPlotNEEVersusUStarForSeason <- function(
 }
 sEddyProc$methods(
   sPlotNEEVersusUStarForSeason = sEddyProc_sPlotNEEVersusUStarForSeason)
-
 
 .tmp.f <- function() {
   if (!exists("Example_DETha98")) load("data / Example_DETha98.RData")

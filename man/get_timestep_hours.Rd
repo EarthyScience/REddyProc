@@ -16,3 +16,6 @@ Numeric scalar of the time difference of the first two entries
 \description{
 Get the timestep in fractional hours
 }
+\seealso{
+\code{\link{REddyProc-package}}
+}

@@ -3,74 +3,91 @@
 #+++ Dependencies: DataFunctions.R
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' help export
+#'
+#' Overview of functions helping with exporting Data and Results
+#' @details Functions helping with exporting data
+#' \itemize{
+#' \item Export Input data from REddyProc class:
+#' \code{\link{sEddyProc_sExportData}}
+#' \item Export Computed results from REddyProc class:
+#' \code{\link{sEddyProc_sExportResults}}
+#' \item Write data frame to ASCII tab-separated text file:
+#' \code{\link{fWriteDataframeToFile}}
+#' \item Write data frame to ASCII comma-separated text file with units in header row:
+#' \code{\link{fWriteFrench23}}
+#' }
+#'
+#' Writing a file that can be supplied to the REddyProc webservice at
+#' MPI-BGC Jena can be done by exporting data from REddyProc class \code{EProc}.
+#'
+#' \preformatted{
+#' df <- EProc$sExportData()
+#' fWriteDataframeToFile(df, "myfilename.txt", isSplitDatetime = TRUE)
+#' }
+#'
+#' For preparing minimal working examples also consider
+#' \itemize{
+#' \item Omit records before the start of the first full day and the end of
+#' the last full day:
+#' \code{df <- \link{filter_entire_days}(df)}
+#' \item Subset data.frame to one or two years:
+#' \code{df <- \link{filter_years_eop}(df, c(1998))}
+#' }
+#'
+#' There are several functions that import from file of different formats.
+#' \itemize{
+#' \item Load text file with one header and one unit row into data frame:
+#' \code{\link{fLoadTXTIntoDataframe}}
+#' \item Reads sequence of annual files in the format of Europe-fluxdata 2016:
+#' \code{\link{fLoadEuroFlux16}}
+#' \item Read basic variables from Ameriflux standard (as of 2022) files:
+#' \code{\link{fLoadAmeriflux22}}
+#' \item Read NetCDF files -> moved to separate package REddyProcNCDF
+#' (https://github.com/EarthyScience/REddyProcNCDF)
+#' }
+#'
+#' Back to \link{REddyProc-package}.
+#' @author TW
 #' @export
 help_export <- function(
-  ### Overview of functions helping with exporting Data and Results
 ){
-  ##author<< TW
-  ##details<<
-  ## Functions helping with exporting data
-  ## \itemize{
-  ## \item Export Input data from REddyProc class:
-  ##   \code{\link{sEddyProc_sExportData}}
-  ## \item Export Computed results from REddyProc class:
-  ##   \code{\link{sEddyProc_sExportResults}}
-  ## \item Write data frame to ASCII tab-separated text file:
-  ##   \code{\link{fWriteDataframeToFile}}
-  ## \item Write data frame to ASCII comma-separated text file with units in header row:
-  ##   \code{\link{fWriteFrench23}}
-  ## }
-  ##
-  ## Writing a file that can be supplied to the REddyProc webservice at
-  ## MPI-BGC Jena can be done by exporting data from REddyProc class \code{EProc}.
-  ##
-  ## \preformatted{
-  ## df <- EProc$sExportData()
-  ## fWriteDataframeToFile(df, "myfilename.txt", isSplitDatetime = TRUE)
-  ## }
-  ##
-  ## For preparing minimal working examples also consider
-  ## \itemize{
-  ## \item Omit records before the start of the first full day and the end of
-  ##   the last full day:
-  ##   \code{df <- \link{filter_entire_days}(df)}
-  ## \item Subset data.frame to one or two years:
-  ##   \code{df <- \link{filter_years_eop}(df, c(1998))}
-  ## }
-  ##
-  ## There are several functions that import from file of different formats.
-  ## \itemize{
-  ## \item Load text file with one header and one unit row into data frame:
-  ##   \code{\link{fLoadTXTIntoDataframe}}
-  ## \item Reads sequence of annual files in the format of Europe-fluxdata 2016:
-  ##   \code{\link{fLoadEuroFlux16}}
-  ## \item Read basic variables from Ameriflux standard (as of 2022) files:
-  ##   \code{\link{fLoadAmeriflux22}}
-  ## \item Read NetCDF files -> moved to separate package REddyProcNCDF
-  ##   (https://github.com/EarthyScience/REddyProcNCDF)
-  ## }
-  ##
-  ## Back to \link{REddyProc-package}.
   "type ?help_export"
 }
-
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Load ascii format data
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' Load text file with one header and one unit row into data frame
+#'
+#' If gaps with the flag -9999.0 exist, these are set to NA.
+#' @details Function fLoadFluxNCIntoDataframe, which loads data from NetCDF-Files, has
+#' been moved to add-on package REddyProcNCDF.
+#' In addition, \code{\link{fLoadEuroFlux16}} loads data from several annual
+#' files in format corresponding to Europe-fluxdata 2016.
+#'
+#' For using only part of the records, use \code{fFilterAttr} to keep
+#' units attributes.
+#' @param FileName File name as a character string
+#' @param Dir Directory as a character string
+#' @param FileName.s deprecated
+#' @param Dir.s deprecated way of specifying Dir
+#' @return Data frame with data from text file.
+#' @seealso \code{\link{help_export}}
+#'
+#' \code{\link{REddyProc-package}}
+#' @examples
+#' \donttest{
+#' examplePath <- getExamplePath('Example_DETha98.txt', TRUE)
+#' EddyData.F <- fLoadTXTIntoDataframe(examplePath)
+#' }
 #' @export
 fLoadTXTIntoDataframe <- function(
-  ##title<<
-  ## Load text file with one header and one unit row into data frame
-  ##description<<
-  ## If gaps with the flag -9999.0 exist, these are set to NA.
-  ##seealso<<
-  ##  \code{\link{help_export}}
-  FileName  = FileName.s  ##<< File name as a character string
-  , Dir = if (!missing(Dir.s)) Dir.s else ''##<< Directory as a character string
-  , FileName.s             ##<< deprecated
-  , Dir.s = ''             ##<< deprecated way of specifying Dir
+  FileName  = FileName.s
+  , Dir = if (!missing(Dir.s)) Dir.s else ''
+  , FileName.s
+  , Dir.s = ''
 ) {
   varNamesDepr <- c("FileName.s","Dir.s")
   varNamesNew <- c("FileName","Dir")
@@ -79,14 +96,6 @@ fLoadTXTIntoDataframe <- function(
     "Argument names ",varNamesDepr[iDepr]," have been deprecated."
     ," Please, use instead ", varNamesNew[iDepr])
 
-	##details<<
-	## Function fLoadFluxNCIntoDataframe, which loads data from NetCDF-Files, has
-	## been moved to add-on package REddyProcNCDF.
-	## In addition, \code{\link{fLoadEuroFlux16}} loads data from several annual
-	## files in format corresponding to Europe-fluxdata 2016.
-	##details<<
-	## For using only part of the records, use \code{fFilterAttr} to keep
-	## units attributes.
   InputFile.s <- fSetFile(FileName, Dir, T, 'fLoadTXTIntoDataframe')
   # Read in header
   Header.V.s <- as.character(read.csv(
@@ -110,19 +119,13 @@ fLoadTXTIntoDataframe <- function(
   # Convert gap flags to NA
   Data.F <- fConvertGapsToNA(Data.F)
   Data.F
-  ##value<<
-  ## Data frame with data from text file.
-  ##examples<<
-  ## \donttest{
-  ## examplePath <- getExamplePath('Example_DETha98.txt', TRUE)
-  ## EddyData.F <- fLoadTXTIntoDataframe(examplePath)
-  ## }
 }
 
 #' Get the default units for given variables
 #'
 #' @param variable_names  string vector of variables to query units for
 #' @return string vector with units, NA for non-standard variables.
+#' @seealso \code{\link{REddyProc-package}}
 #' @export
 REddyProc_defaultunits <- function(variable_names) {
   df_all_units <-tribble(
@@ -142,7 +145,6 @@ REddyProc_defaultunits <- function(variable_names) {
   df_units$unit
 }
 
-
 set_varunit_attributes <- function(df, varnames, units) {
   # Add units (and also varnames) as attribute
   if (length(units) != length(varnames)) stop(
@@ -155,30 +157,42 @@ set_varunit_attributes <- function(df, varnames, units) {
   df
 }
 
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++ Write data to file
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fWriteDataframeToFile
+#'
+#' Write data frame to ASCII tab-separated text file
+#' @details Missing values are flagged as -9999.0
+#' @param Data.F Data frame
+#' @param FileName File base name as a string
+#' @param Dir Directory as a string
+#' @param Digits (integer) number
+#' of digits, i.e. precision, for numeric values
+#' @param isSplitDatetime set to TRUE to create columns Year, DoY and Hour
+#' @param FileName.s deprecated
+#' @param Dir.s deprecated
+#' @param Digits.n deprecated
+#' @return Output of data frame written to file of specified type.
+#' @seealso \code{\link{help_export}} \code{\link{fSplitDateTime}}
+#'
+#' \code{\link{REddyProc-package}}
+#' @author AMM, KS, TW
+#' @examples
+#' (Dir <- tempdir())   # directory where output is written to
+#' fWriteDataframeToFile(Example_DETha98, 'OutputTest.txt', Dir = Dir)
 #' @export
 fWriteDataframeToFile <- function(
-  ##description<<
-  ## Write data frame to ASCII tab-separated text file
-  Data.F                ##<< Data frame
-  , FileName = FileName.s           ##<< File base name as a string
-  , Dir = if (!missing(Dir.s)) Dir.s else ''          ##<< Directory as a string
-  , Digits = if (!missing(Digits.n)) Digits.n else 5			##<< (integer) number
-  ## of digits, i.e. precision, for numeric values
-  , isSplitDatetime = FALSE ##<< set to TRUE to create columns Year, DoY and Hour
-  , FileName.s         ##<< deprecated
-  , Dir.s              ##<< deprecated
-  , Digits.n			     ##<< deprecated
+  Data.F
+  , FileName = FileName.s
+  , Dir = if (!missing(Dir.s)) Dir.s else ''
+  , Digits = if (!missing(Digits.n)) Digits.n else 5
+  , isSplitDatetime = FALSE
+  , FileName.s
+  , Dir.s
+  , Digits.n
 ) {
-  ##author<<
-  ## AMM, KS, TW
-  ##seealso<< \code{\link{help_export}} \code{\link{fSplitDateTime}}
-  ##details<<
-  ## Missing values are flagged as -9999.0
   # TEST: Data.F <- EddyData.F; FileName = 'none'; Dir <- 'inst / examples';
   # Set file name
   OutputFile.s <- fSetFile(FileName, Dir, F, 'fWriteDataframeToFile')
@@ -201,23 +215,21 @@ fWriteDataframeToFile <- function(
     , file = OutputFile.s, col.names = F, row.names = F
     , sep = '\t', quote = F, append = T)
   message('Wrote tab separated textfile: ', OutputFile.s)
-  ##value<<
-  ## Output of data frame written to file of specified type.
-}
-attr(fWriteDataframeToFile, 'ex') <- function() {
-  (Dir <- tempdir())   # directory where output is written to
-  fWriteDataframeToFile(Example_DETha98, 'OutputTest.txt', Dir = Dir)
 }
 
+#' fSplitDateTime
+#'
+#' Replace Column DateTime by columns Year, DoY, and Hour in a data.frame
+#' @details This function helps exporting to the format required by the
+#' REddyProc web interface with columns Year, DoY, and Hour
+#' @param df data.frame with column DateTime
+#' @seealso \code{\link{fWriteDataframeToFile}}
+#'
+#' \code{\link{REddyProc-package}}
 #' @export
 fSplitDateTime <- function(
-  ### Replace Column DateTime by columns Year, DoY, and Hour in a data.frame
-  df ##<< data.frame with column DateTime
+  df
 ) {
-  ##seealso<< \code{\link{fWriteDataframeToFile}}
-  ##details<<
-  ## This function helps exporting to the format required by the
-  ## REddyProc web interface with columns Year, DoY, and Hour
   df_ydh <- df %>% mutate(
     Year = as.POSIXlt(!!sym("DateTime"))$year + 1900,
     DoY = as.POSIXlt(!!sym("DateTime"))$yday + 1 ,
@@ -231,53 +243,59 @@ fSplitDateTime <- function(
 #+++ File handling
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fInitFilesDir
+#' Get all available files with specific file extension in directory
+#' @param Dir.s Directory (string) to be searched for files
+#' @param lFileExt.s File extension (string) specification
+#' @param fixed set to FALSE, if using regular expressions
+#' @return Character vector with names of all available site files.
+#' @author AMM
+#' @noRd
 fInitFilesDir <- function(
-  ##description<<
-  ## Get all available files with specific file extension in directory
-  Dir.s           ##<< Directory (string) to be searched for files
-  , lFileExt.s     ##<< File extension (string) specification
-  , fixed = TRUE	  ##<< set to FALSE, if using regular expressions
+  Dir.s
+  , lFileExt.s
+  , fixed = TRUE
 )
-  ##author<<
-  ## AMM
 {
   # List files in path and grep files with specified file extension as string
   list.files(path = Dir.s)[
     grep(lFileExt.s, list.files(path = Dir.s), fixed = fixed)]
-  ##value<<
-  ## Character vector with names of all available site files.
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fStripFileExtension
+#' Strip file extension
+#' @param lFiles.V.s String vector with names of all available site files
+#' @return Character vector containing the first part of file names
+#' (before first dot in file name).
+#' @author AMM
+#' @noRd
 fStripFileExtension <- function(
-  ##description<<
-  ## Strip file extension
-  lFiles.V.s     ##<< String vector with names of all available site files
+  lFiles.V.s
 )
-  ##author<<
-  ## AMM
 {
   # RegExp: Search for first dot and replace rest of string with nothing
   sub('[.]. * ', '', lFiles.V.s)
-  ##value<<
-  ## Character vector containing the first part of file names
-  ## (before first dot in file name).
 }
-
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' fSetFile
+#' Set file name with path and check if directory and / or file exists
+#' @param FileName.s File name as a string
+#' @param Dir.s Directory as a string
+#' @param IO.b Input / output flag, TRUE for input, FALSE for output
+#' @param CallFunction.s Name (string) of the caller function for warnings
+#' @return Returns name of file with complete path.
+#' @author AMM
+#' @noRd
 fSetFile <- function(
-  ##description<<
-  ## Set file name with path and check if directory and / or file exists
-  FileName.s            ##<< File name as a string
-  , Dir.s                ##<< Directory as a string
-  , IO.b                 ##<< Input / output flag, TRUE for input, FALSE for output
-  , CallFunction.s = ''    ##<< Name (string) of the caller function for warnings
+  FileName.s
+  , Dir.s
+  , IO.b
+  , CallFunction.s = ''
 )
-  ##author<<
-  ## AMM
   # TEST: Dir.s <- 'inst / examples'; FileName.s <- 'Example_DETha98.txt';
   # IO.b <- T; CallFunction.s <- 'test'
 {
@@ -305,6 +323,4 @@ fSetFile <- function(
     , ':::fSetFile::: File does not exist or has no read permission: ', File.s)
 
   File.s
-  ##value<<
-  ## Returns name of file with complete path.
 }

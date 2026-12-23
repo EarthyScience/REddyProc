@@ -32,3 +32,6 @@ the estimated VPDfromDew is underestimated. This function applies a
 linear model of the existing VPD and estimated VPD to correct for this bias:
 VPD ~ 0 + VPDfromDew * Tair_f * hourOfDay *  TminOftheDay * TRangeDay
 }
+\seealso{
+\code{\link{REddyProc-package}}
+}

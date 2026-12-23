@@ -24,3 +24,6 @@ https://fluxnet.org/data/fluxnet2015-dataset/fullset-data-product/
 If input has numeric column USTAR_QC then USTAR of records
 with USTAR_QC > 2 are set to NA.
 }
+\seealso{
+\code{\link{REddyProc-package}}
+}

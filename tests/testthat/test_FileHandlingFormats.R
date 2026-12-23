@@ -40,7 +40,7 @@ test_that("extract_FN15",{
 })
 
 test_that("extract_FN15_QC",{
-  skip("testing exporting (after filling) QC of several uStar thresholds takes too long")
+  skip("skip: testing exporting (after filling) QC of several uStar thresholds takes too long")
   EddyDataWithPosix <- fConvertTimeToPosix(
     Example_DETha98, 'YDH',Year = 'Year',Day = 'DoY', Hour = 'Hour') %>%
     filterLongRuns("NEE")

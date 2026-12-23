@@ -17,3 +17,6 @@ Data.Frame with columns
 NEE is read from FC, Rg from SW_in, VPD is computed from RH and Tair.
 Non-storage corrected LE and H are read.
 }
+\seealso{
+\code{\link{REddyProc-package}}
+}

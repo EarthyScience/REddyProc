@@ -5,20 +5,45 @@
 #+++ Dependencies: Eddy.R, DataFunctions.R, EddyUStarFilerDP.R
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc$sFillInit - Initialize gap filling
+#'
+#' Initializes data frame sTEMP for newly generated gap filled data and qualifiers.
+#' @details Description of newly generated variables with gap filled data and qualifiers: \cr
+#'
+#' VAR\emph{_orig} - Original values used for gap filling \cr
+#' VAR\emph{_f   } - Original values and gaps filled with mean of selected
+#' datapoints (condition depending on gap filling method) \cr
+#' VAR\emph{_fqc} - Quality flag assigned depending on gap filling method and
+#' window length (0 = original data, 1 = most reliable, 2 = medium, 3 = least reliable) \cr
+#' VAR\emph{_fall} - All values considered as gaps (for uncertainty estimates) \cr
+#' VAR\emph{_fall_qc} - Quality flag assigned depending on gap filling method
+#' and window length (1 = most reliable, 2 = medium, 3 = least reliable) \cr
+#' VAR\emph{_fnum} - Number of datapoints used for gap-filling \cr
+#' VAR\emph{_fsd} - Standard deviation of datapoints used for gap
+#' filling (uncertainty) \cr
+#' VAR\emph{_fmeth} - Method used for gap filling (1 = similar meteo
+#' condition (sFillLUT with Rg, VPD, Tair), 2 = similar meteo
+#' (sFillLUT with Rg only), 3 = mean diurnal course (sFillMDC)) \cr
+#' VAR\emph{_fwin} - Full window length used for gap filling \cr
+#'
+#' Long gaps (larger than 60 days) are not filled.
+#' @param Var.s Variable to be filled
+#' @param QFVar.s Quality flag of variable to be filled
+#' @param QFValue.n Value of quality flag for _good_ (original) data,
+#' other data is set to missing
+#' @param FillAll.b Fill all values to estimate uncertainties
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author AMM
 #' @include aEddy.R
 #' @export
 sEddyProc_sFillInit <- function(
-  ### Initializes data frame sTEMP for newly generated gap filled data and qualifiers.
-  ##title<< sEddyProc$sFillInit - Initialize gap filling
-  Var.s                   ##<< Variable to be filled
-  , QFVar.s = 'none'      ##<< Quality flag of variable to be filled
-  , QFValue.n = NA_real_  ##<< Value of quality flag for _good_ (original) data,
-  ## other data is set to missing
-  , FillAll.b = TRUE      ##<< Fill all values to estimate uncertainties
+  Var.s
+  , QFVar.s = 'none'
+  , QFValue.n = NA_real_
+  , FillAll.b = TRUE
   #! , QF.V.b = TRUE      ##<< boolean vector of length nRow(sData), to allow
   # # specifying bad data directly (those entries that are set to FALSE)
 ) {
-  ##author<< AMM
   'Initializes data frame sTEMP for newly generated gap filled data and qualifiers.'
 
   # Check variable to fill and apply quality flag
@@ -31,24 +56,6 @@ sEddyProc_sFillInit <- function(
     warning('sFillInit::: Variable to be filled (', Var.s, ') contains no data at all!')
     return(-111)
   }
-  ##details<<
-  ## Description of newly generated variables with gap filled data and qualifiers: \cr
-  ##details<<
-  ## VAR\emph{_orig} - Original values used for gap filling \cr
-  ## VAR\emph{_f   } - Original values and gaps filled with mean of selected
-  ## datapoints (condition depending on gap filling method) \cr
-  ## VAR\emph{_fqc} - Quality flag assigned depending on gap filling method and
-  ## window length (0 = original data, 1 = most reliable, 2 = medium, 3 = least reliable) \cr
-  ## VAR\emph{_fall} - All values considered as gaps (for uncertainty estimates) \cr
-  ## VAR\emph{_fall_qc} - Quality flag assigned depending on gap filling method
-  ## and window length (1 = most reliable, 2 = medium, 3 = least reliable) \cr
-  ## VAR\emph{_fnum} - Number of datapoints used for gap-filling \cr
-  ## VAR\emph{_fsd} - Standard deviation of datapoints used for gap
-  ## filling (uncertainty) \cr
-  ## VAR\emph{_fmeth} - Method used for gap filling (1 = similar meteo
-  ## condition (sFillLUT with Rg, VPD, Tair), 2 = similar meteo
-  ## (sFillLUT with Rg only), 3 = mean diurnal course (sFillMDC)) \cr
-  ## VAR\emph{_fwin} - Full window length used for gap filling \cr
 
   lTEMP <- data.frame(
     VAR_orig = Var.V.n      # Original values of variable VAR used for gap filling
@@ -78,8 +85,6 @@ sEddyProc_sFillInit <- function(
   attr(lTEMP$VAR_fsd, 'units') <- attr(Var.V.n, 'units')
   attr(lTEMP$VAR_fwin, 'units') <- 'days'
 
-  ##details<<
-  ## Long gaps (larger than 60 days) are not filled.
   #! Not congruent with PV-Wave, there the code is performed on single years
   #only with long gaps of 60 days in the beginning or end skipped.
   GapLength.V.n <- fCalcLengthOfGaps(lTEMP$VAR_orig)
@@ -111,27 +116,52 @@ sEddyProc_sFillInit <- function(
 }
 sEddyProc$methods(sFillInit = sEddyProc_sFillInit)
 
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sFillLUT
+#'
+#' Look-Up Table (LUT) algorithm of up to five conditions within prescribed window size
+#' @details \describe{\item{Quality flags}{
+#' \itemize{
+#' \item 1: at least one variable and nDay <= 14
+#' \item 2: three variables and nDay in [14,56)
+#' or one variable and nDay in  [14,28)
+#' \item 3: three variables and nDay > 56
+#' or one variable and nDay > 28
+#' }
+#' }}
+#' @param WinDays.i Window size for filling in days
+#' @param V1.s Condition variable 1
+#' @param T1.n Tolerance interval 1
+#' @param V2.s Condition variable 2
+#' @param T2.n Tolerance interval 2
+#' @param V3.s Condition variable 3
+#' @param T3.n Tolerance interval 3
+#' @param V4.s Condition variable 4
+#' @param T4.n Tolerance interval 4
+#' @param V5.s Condition variable 5
+#' @param T5.n Tolerance interval 5
+#' @param Verbose.b Print status information to screen
+#' @param calculate_gapstats function computing gap-statistics
+#' @return LUT filling results in sTEMP data frame.
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author AMM, TW
 #' @export
 sEddyProc_sFillLUT <- function(
-  ### Look-Up Table (LUT) algorithm of up to five conditions within prescribed window size
-  WinDays.i             ##<< Window size for filling in days
-  , V1.s = 'none'          ##<< Condition variable 1
-  , T1.n = NA_real_        ##<< Tolerance interval 1
-  , V2.s = 'none'          ##<< Condition variable 2
-  , T2.n = NA_real_        ##<< Tolerance interval 2
-  , V3.s = 'none'          ##<< Condition variable 3
-  , T3.n = NA_real_        ##<< Tolerance interval 3
-  , V4.s = 'none'          ##<< Condition variable 4
-  , T4.n = NA_real_        ##<< Tolerance interval 4
-  , V5.s = 'none'          ##<< Condition variable 5
-  , T5.n = NA_real_        ##<< Tolerance interval 5
-  , Verbose.b = TRUE       ##<< Print status information to screen
-  , calculate_gapstats = calculate_gapstats_Reichstein05 ##<< function computing gap-statistics
+  WinDays.i
+  , V1.s = 'none'
+  , T1.n = NA_real_
+  , V2.s = 'none'
+  , T2.n = NA_real_
+  , V3.s = 'none'
+  , T3.n = NA_real_
+  , V4.s = 'none'
+  , T4.n = NA_real_
+  , V5.s = 'none'
+  , T5.n = NA_real_
+  , Verbose.b = TRUE
+  , calculate_gapstats = calculate_gapstats_Reichstein05
 ) {
-  ##author<< AMM, TW
   #! Attention: For performance reasons, gap filled values and properties are
   #first written to single variables and local matrix lGF.M
   #! (rather than changing single values in sTEMP which copies the data frame each time!)
@@ -225,15 +255,6 @@ sEddyProc_sFillLUT <- function(
         lVAR_fsd.n <- gapstats[3]
 
         #Set window size and quality flag
-        ##details<< \describe{\item{Quality flags}{
-        ## \itemize{
-        ## \item 1: at least one variable and nDay <= 14
-        ## \item 2: three variables and nDay in [14,56)
-        ## or one variable and nDay in  [14,28)
-        ## \item 3: three variables and nDay > 56
-        ## or one variable and nDay > 28
-        ## }
-        ## }}
         #! Full window length, congruent with MR PV-Wave, in paper
         #single window sizes stated
         lVAR_fwin.n  <- 2 * WinDays.i
@@ -278,8 +299,6 @@ sEddyProc_sFillLUT <- function(
   #Other columns are specific for full MR MDS algorithm
   return(invisible(sTEMP[, c(
     'VAR_orig', 'VAR_f', 'VAR_fall', 'VAR_fnum', 'VAR_fsd', 'VAR_fwin')]))
-  ##value<<
-  ## LUT filling results in sTEMP data frame.
 }
 sEddyProc$methods(sFillLUT = sEddyProc_sFillLUT)
 
@@ -290,17 +309,22 @@ calculate_gapstats_Reichstein05 <- function(lLUT.V.n, ...) {
   c(lVAR_mean.n, lVAR_fnum.n, lVAR_fsd.n)
 }
 
+#' calculate_gapstats_Vekuri23
+#' Compute the gap statistic by separately aggregating reocrds lower or higher than the gap-covariate
+#' @details In order to reduce bias due to skewed distributions of covariate.
+#' @param lLUT.V.n numeric vector of observations
+#' @param islower logical vector indicating if the observation was lower than gaps covariate
+#' @param is_nighttime logical scalar indicating whether record to fill is nighttime
+#' @param n_min minimum number of observations in each group.
+#' If there are fewer observations in on the groups
+#' return the (skewness-biased) Reichstein05 estimate.
+#' @noRd
 calculate_gapstats_Vekuri23 <- function(
-  ### Compute the gap statistic by separately aggregating reocrds lower or higher than the gap-covariate
-  lLUT.V.n, ##<< numeric vector of observations
-  islower,  ##<< logical vector indicating if the observation was lower than gaps covariate
-  is_nighttime, ##<< logical scalar indicating whether record to fill is nighttime
-  n_min=1   ##<< minimum number of observations in each group.
-  ## If there are fewer observations in on the groups
-  ## return the (skewness-biased) Reichstein05 estimate.
+  lLUT.V.n,
+  islower,
+  is_nighttime,
+  n_min=1
   ) {
-  ##details<<
-  ## In order to reduce bias due to skewed distributions of covariate.
   if (isTRUE(is_nighttime))
     return(calculate_gapstats_Reichstein05(lLUT.V.n))
   vals_lower <- lLUT.V.n[islower]
@@ -327,16 +351,28 @@ calculate_gapstats_Vekuri23 <- function(
   c(lVAR_mean.n, lVAR_fnum.n, lVAR_fsd.n)
 }
 
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sFillMDC
+#'
+#' Mean Diurnal Course (MDC) algorithm based on average values within +/- one hour of adjacent days
+#' @details \describe{\item{Quality flag}{
+#' \itemize{
+#' \item 1: nDay <= 1
+#' \item 2: nDay [2,5)
+#' \item 3: nDay > 5
+#' }
+#' }}
+#' @param WinDays.i Window size for filling in days
+#' @param Verbose.b Print status information to screen
+#' @return MDC filling results in sTEMP data frame.
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author AMM
 #' @export
 sEddyProc_sFillMDC <- function(
-  ### Mean Diurnal Course (MDC) algorithm based on average values within +/- one hour of adjacent days
-  WinDays.i            ##<< Window size for filling in days
-  , Verbose.b = TRUE   ##<< Print status information to screen
+  WinDays.i
+  , Verbose.b = TRUE
 ) {
-  ##author<< AMM
   #! Attention: For performance reasons, gap filled values and properties are first written to single
   #! variables and local matrix lGF.M
   #! (rather than changing single values in sTEMP which copies the data frame each time!)
@@ -394,13 +430,6 @@ sEddyProc_sFillMDC <- function(
           }
         }
 
-        ##details<< \describe{\item{Quality flag}{
-        ## \itemize{
-        ## \item 1: nDay <= 1
-        ## \item 2: nDay [2,5)
-        ## \item 3: nDay > 5
-        ## }
-        ## }}
         if (lVAR_fwin.n <= 1) lVAR_fqc.n <- 1
         if (lVAR_fwin.n >  1 & lVAR_fwin.n <= 5) lVAR_fqc.n <- 2
         if (lVAR_fwin.n >  5) lVAR_fqc.n <- 3
@@ -431,63 +460,101 @@ sEddyProc_sFillMDC <- function(
   #Other columns are specific for full MR MDS algorithm
   return(invisible(sTEMP[, c(
     'VAR_orig', 'VAR_f', 'VAR_fall', 'VAR_fnum', 'VAR_fsd', 'VAR_fwin')]))
-  ##value<<
-  ## MDC filling results in sTEMP data frame.
 }
 sEddyProc$methods(sFillMDC = sEddyProc_sFillMDC)
 
-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sMDSGapFill
+#'
+#' MDS gap filling algorithm adapted after the PV-Wave code and paper by Markus Reichstein.
+#' @details \describe{\item{Different processing setups on the same dataset}{
+#' Attention: When processing the same site data set with different setups for
+#' the gap filling or flux partitioning
+#' (e.g. due to different ustar filters),
+#' a string suffix is needed! This suffix is added to the result column names
+#' to distinguish the results of the different setups.
+#' }}
+#' @param Var Variable to be filled
+#' @param QFVar Quality flag
+#' of variable to be filled
+#' @param QFValue Value of
+#' quality flag for _good_ (original) data, other data is set to missing
+#' @param V1 Condition variable 1
+#' (default: Global radiation 'Rg' in  W m-2)
+#' @param T1 Tolerance interval 1
+#' (default: 50 W m-2)
+#' @param V2 Condition variable 2
+#' (default: Vapour pressure deficit 'VPD' in hPa)
+#' @param T2 Tolerance interval 2
+#' (default: 5 hPa)
+#' @param V3 Condition variable 3
+#' (default: Air temperature 'Tair' in degC)
+#' @param T3 Tolerance interval 3
+#' (default: 2.5 degC)
+#' @param FillAll Fill
+#' all values to estimate uncertainties
+#' @param isVerbose Print
+#' status information to screen
+#' @param suffix String
+#' suffix needed for different processing setups on the same dataset
+#' (for explanations see below)
+#' @param minNWarnRunLength scalar integer:
+#' warn if number of subsequent
+#' numerically equal values exceeds this number.
+#' Set to Inf or NA for no warnings.
+#' defaults for "NEE" to records across 4 hours and no warning for others.
+#' @param Var.s deprecated
+#' @param QFVar.s deprecated
+#' @param QFValue.n deprecated
+#' @param V1.s deprecated
+#' @param T1.n deprecated
+#' @param V2.s deprecated
+#' @param T2.n deprecated
+#' @param V3.s deprecated
+#' @param T3.n deprecated
+#' @param FillAll.b deprecated
+#' @param Verbose.b deprecated
+#' @param Suffix.s deprecated
+#' @param method specify "Vekuri23" to use the skewness-bias
+#' reducing variant
+#' @return Gap filling results in sTEMP data frame (with renamed columns).
+#' @references Reichstein, M. et al. (2005) On the separation of net ecosystem exchange
+#' into assimilation and ecosystem respiration: review and improved algorithm.
+#' Global Change Biology, 11, 1424-1439.
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author AMM, TW
 #' @export
 sEddyProc_sMDSGapFill <- function(
-  ### MDS gap filling algorithm adapted after the PV-Wave code and paper by Markus Reichstein.
-  Var = Var.s                 ##<< Variable to be filled
-  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'       ##<< Quality flag
-  ##  of variable to be filled
-  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_   ##<< Value of
-  ##  quality flag for _good_ (original) data, other data is set to missing
-  , V1 = if (!missing(V1.s)) V1.s else 'Rg'            ##<< Condition variable 1
-  ## (default: Global radiation 'Rg' in  W m-2)
-  , T1 = if (!missing(T1.n)) T1.n else 50              ##<< Tolerance interval 1
-  ## (default: 50 W m-2)
-  , V2 = if (!missing(V2.s)) V2.s else 'VPD'           ##<< Condition variable 2
-  ## (default: Vapour pressure deficit 'VPD' in hPa)
-  , T2 = if (!missing(T2.n)) T2.n else 5               ##<< Tolerance interval 2
-  ## (default: 5 hPa)
-  , V3 = if (!missing(V3.s)) V3.s else 'Tair'          ##<< Condition variable 3
-  ## (default: Air temperature 'Tair' in degC)
-  , T3 = if (!missing(T3.n)) T3.n else 2.5             ##<< Tolerance interval 3
-  ## (default: 2.5 degC)
-  , FillAll = if (!missing(FillAll.b)) FillAll.b else TRUE       ##<< Fill
-  ##  all values to estimate uncertainties
-  , isVerbose = if (!missing(Verbose.b)) Verbose.b else TRUE       ##<< Print
-  ##  status information to screen
-  , suffix = if (!missing(Suffix.s)) Suffix.s else ''	      ##<< String
-  ##  suffix needed for different processing setups on the same dataset
-  ## (for explanations see below)
-  , minNWarnRunLength = ##<< scalar integer:
-    ## warn if number of subsequent
-    ## numerically equal values exceeds this number.
-    ## Set to Inf or NA for no warnings.
-    ## defaults for "NEE" to records across 4 hours and no warning for others.
+  Var = Var.s
+  , QFVar = if (!missing(QFVar.s)) QFVar.s else 'none'
+  , QFValue = if (!missing(QFValue.n)) QFValue.n else NA_real_
+  , V1 = if (!missing(V1.s)) V1.s else 'Rg'
+  , T1 = if (!missing(T1.n)) T1.n else 50
+  , V2 = if (!missing(V2.s)) V2.s else 'VPD'
+  , T2 = if (!missing(T2.n)) T2.n else 5
+  , V3 = if (!missing(V3.s)) V3.s else 'Tair'
+  , T3 = if (!missing(T3.n)) T3.n else 2.5
+  , FillAll = if (!missing(FillAll.b)) FillAll.b else TRUE
+  , isVerbose = if (!missing(Verbose.b)) Verbose.b else TRUE
+  , suffix = if (!missing(Suffix.s)) Suffix.s else ''
+  , minNWarnRunLength =
     if (Var == "NEE") 4 * .self$sINFO$DTS/24 else NA_integer_
-  , Var.s      ##<< deprecated
-  , QFVar.s    ##<< deprecated
-  , QFValue.n  ##<< deprecated
-  , V1.s ##<< deprecated
-  , T1.n ##<< deprecated
-  , V2.s ##<< deprecated
-  , T2.n ##<< deprecated
-  , V3.s ##<< deprecated
-  , T3.n ##<< deprecated
-  , FillAll.b ##<< deprecated
-  , Verbose.b ##<< deprecated
-  , Suffix.s ##<< deprecated
+  , Var.s
+  , QFVar.s
+  , QFValue.n
+  , V1.s
+  , T1.n
+  , V2.s
+  , T2.n
+  , V3.s
+  , T3.n
+  , FillAll.b
+  , Verbose.b
+  , Suffix.s
   #! , QF.V.b = TRUE        ##<< boolean vector of length nRow(sData),
   ## to allow specifying bad data directly (those entries that are set to FALSE)
-  , method = "Reichstein05" ##<< specify "Vekuri23" to use the skewness-bias
-  ## reducing variant
+  , method = "Reichstein05"
 ) {
   varNamesDepr <- c(
     "Var.s","QFVar.s","QFValue.n","V1.s","T1.n"
@@ -503,21 +570,10 @@ sEddyProc_sMDSGapFill <- function(
     "Arguments names ",paste(varNamesDepr[iDepr], collapse = ",")
     ," have been deprecated."
     ," Please, use instead ", paste(varNamesNew[iDepr], collapse = ","))
-  ##author<< AMM, TW
-  ##references<<
-  ## Reichstein, M. et al. (2005) On the separation of net ecosystem exchange
-  ## into assimilation and ecosystem respiration: review and improved algorithm.
-  ## Global Change Biology, 11, 1424-1439.
   TimeStart.p <- Sys.time()
-  ##details<<
-  ## Initialize temporal data frame sTEMP for newly generated gap filled data and
-  ## qualifiers, see \code{\link{sEddyProc_sFillInit}} for explanations on suffixes.
   # sTEMP <<- sTEMP[, 1L, drop = FALSE]
   if (!is.null(sFillInit(Var, QFVar, QFValue, FillAll)) ) #! , QF.V.b = QF.V.b)) )
     return(invisible(-111)) # Abort gap filling if initialization of sTEMP failed
-  ##details<<
-  ## Runs of numerically equal numbers hint to problems of the data and cause
-  ## unreasonable estimates of uncertainty. This routine warns the user.
   if (is.finite(minNWarnRunLength) & (nrow(sTEMP) >= minNWarnRunLength)) {
     rl <- .runLength(as.vector(sTEMP$VAR_orig), minNRunLength = minNWarnRunLength)
     if (length(rl$index)) {
@@ -554,16 +610,6 @@ sEddyProc_sMDSGapFill <- function(
     'sMDSGapFill::: If condition variable is specified (dummy name is \'none\'), '
     , 'the tolerance interval must be specified!')
   # Run gap filling scheme depending on auxiliary meteo data availability
-  ##details<<
-  ## MDS gap filling algorithm calls the subroutines Look Up Table
-  ## \code{\link{sEddyProc_sFillLUT}}
-  ## and Mean Diurnal Course \code{\link{sEddyProc_sFillMDC}} with different
-  ## window sizes as described in the reference.
-  ##details<<
-  ## Vekari et al. 2023 proposed a modification that reduces bias
-  ## that results from skewed distribution of radiation Rg.
-  ## In order to use this modification, specify \code{method="Vekuri23"}.
-  ##details<<
   calculate_gapstats <- if (method == "Reichstein05") {
     calculate_gapstats_Reichstein05
   } else if (method == "Vekuri23") {
@@ -646,13 +692,6 @@ sEddyProc_sMDSGapFill <- function(
     , ', real gaps filled: ', sum(is.na(sTEMP$VAR_orig))
     , ', unfilled (long) gaps: ', sum(is.na(sTEMP$VAR_fall)), '.')
 
-  ##details<< \describe{\item{Different processing setups on the same dataset}{
-  ## Attention: When processing the same site data set with different setups for
-  ## the gap filling or flux partitioning
-  ## (e.g. due to different ustar filters),
-  ## a string suffix is needed! This suffix is added to the result column names
-  ## to distinguish the results of the different setups.
-  ## }}
   # Rename new columns generated during gap filling
   colnames(sTEMP) <<- gsub('VAR_', paste(
     Var, (if (fCheckValString(suffix)) '_' else '')
@@ -663,56 +702,75 @@ sEddyProc_sMDSGapFill <- function(
     'sMDSGapFill::: Duplicated columns found! Please specify different suffix '
     , 'when processing different setups on the same dataset!')
   return(invisible(NULL))
-  ##value<<
-  ## Gap filling results in sTEMP data frame (with renamed columns).
 }
 sEddyProc$methods(sMDSGapFill = sEddyProc_sMDSGapFill)
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#' sEddyProc sMDSGapFillAfterUstar
+#'
+#' sEddyProc$sMDSGapFillAfterUstar - MDS gap filling algorithm after u* filtering
+#' @details Calling \code{\link{sEddyProc_sMDSGapFill}} after filtering for
+#' (provided) friction velocity u*
+#'
+#' The u* threshold(s) are provided with argument \code{uStarTh} for
+#' filtering the conditions of low turbulence.
+#' After filtering, the data is gap filled using the MDS algorithm
+#' \code{\link{sEddyProc_sMDSGapFill}}.
+#'
+#' With \code{isFlagEntryAfterLowTurbulence set to TRUE}, to be more
+#' conservative, in addition
+#' to the data acquired when uStar is below the threshold,
+#' the first half hour measured with good turbulence conditions
+#' after a period with low turbulence is also removed (Papale et al. 2006).
+#' @param fluxVar Flux variable to gap fill after ustar filtering
+#' @param uStarVar Column name of friction velocity u * (ms-1),
+#' default 'Ustar'
+#' @param uStarTh data.frame with
+#' first column, season names, and second column estimates of uStar Threshold.
+#' Alternatively, a single value to be used as threshold for all records
+#' If only one value is given, it is used for all records.
+#' @param uStarSuffix Different suffixes required are for
+#' different u * scenarios
+#' @param isFlagEntryAfterLowTurbulence Set to TRUE for flagging the
+#' first entry after low turbulence as bad condition (by value of 2).
+#' @param isFilterDayTime Set to TRUE to also filter day-time values,
+#' default only filters night-time data
+#' @param swThr threshold of solar radiation below which data is
+#' marked as night time respiration.
+#' @param RgColName Column name of incoming short wave radiation
+#' @param ... Other arguments passed to \code{\link{sEddyProc_sMDSGapFill}}
+#' @return Vector with quality flag from filtering (here 0: good data
+#' , 1: low turbulence, 2: first half hour after low turbulence
+#' , 3: no threshold available, 4: missing uStar value)
+#' Gap filling results are in sTEMP data frame (with renamed columns)
+#' that can be retrieved by \code{\link{sEddyProc_sExportResults}}.
+#' @seealso \itemize{
+#' \item \code{\link{sEddyProc_sEstimateUstarScenarios}} and
+#' \code{link{sEddyProc_sEstUstarThold}} for estimating the
+#' u* threshold from the data.
+#' \item \code{\link{sEddyProc_sMDSGapFillUStarScens}} for
+#' automated gapfilling for several scenarios of u* threshold estimates.
+#' }
+#'
+#' \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author AMM, TW
 #' @export
 sEddyProc_sMDSGapFillAfterUstar <- function(
-  ### sEddyProc$sMDSGapFillAfterUstar - MDS gap filling algorithm after u* filtering
-  fluxVar                ##<< Flux variable to gap fill after ustar filtering
-  , uStarVar = 'Ustar'   ##<< Column name of friction velocity u * (ms-1),
-  ## default 'Ustar'
-  , uStarTh =        ##<< data.frame with
-    ##  first column, season names, and second column estimates of uStar Threshold.
-    ## Alternatively, a single value to be used as threshold for all records
-    ## If only one value is given, it is used for all records.
+  fluxVar
+  , uStarVar = 'Ustar'
+  , uStarTh =
     #usGetAnnualSeasonUStarMap(sUSTAR_DETAILS$uStarTh)
     .self$sGetUstarScenarios()[,c("season",uStarSuffix), drop = FALSE]
-  , uStarSuffix = 'uStar'   ##<< Different suffixes required are for
-  ## different u * scenarios
-  , isFlagEntryAfterLowTurbulence = FALSE  ##<< Set to TRUE for flagging the
-  ## first entry after low turbulence as bad condition (by value of 2).
-  , isFilterDayTime = FALSE		##<< Set to TRUE to also filter day-time values,
-  ## default only filters night-time data
-  , swThr = 10			  ##<< threshold of solar radiation below which data is
-  ## marked as night time respiration.
-  , RgColName = "Rg" ##<< Column name of incoming short wave radiation
-  , ...              ##<< Other arguments passed to \code{\link{sEddyProc_sMDSGapFill}}
+  , uStarSuffix = 'uStar'
+  , isFlagEntryAfterLowTurbulence = FALSE
+  , isFilterDayTime = FALSE
+  , swThr = 10
+  , RgColName = "Rg"
+  , ...
 ) {
   'Calling sMDSGapFill after filtering for (provided) friction velocity u * '
-  ##author<<
-  ## AMM, TW
-  ##details<<
-  ## Calling \code{\link{sEddyProc_sMDSGapFill}} after filtering for
-  ## (provided) friction velocity u*
-  ##
-  ## The u* threshold(s) are provided with argument \code{uStarTh} for
-  ## filtering the conditions of low turbulence.
-  ## After filtering, the data is gap filled using the MDS algorithm
-  ## \code{\link{sEddyProc_sMDSGapFill}}.
   #
-  ##seealso<<
-  ## \itemize{
-  ## \item \code{\link{sEddyProc_sEstimateUstarScenarios}} and
-  ## \code{link{sEddyProc_sEstUstarThold}} for estimating the
-  ## u* threshold from the data.
-  ## \item \code{\link{sEddyProc_sMDSGapFillUStarScens}} for
-  ## automated gapfilling for several scenarios of u* threshold estimates.
-  ## }
   #
   uStarThresVec <- if (is.numeric(uStarTh) ) {
     if (length(uStarTh) != 1L) stop(
@@ -756,12 +814,6 @@ sEddyProc_sMDSGapFillAfterUstar <- function(
       (sDATA[[uStarVar]] < uStarThresVec)
     ] <- 1L
   if (isTRUE(isFlagEntryAfterLowTurbulence) ) {
-    ##details<<
-    ## With \code{isFlagEntryAfterLowTurbulence set to TRUE}, to be more
-    ## conservative, in addition
-    ## to the data acquired when uStar is below the threshold,
-    ## the first half hour measured with good turbulence conditions
-    ## after a period with low turbulence is also removed (Papale et al. 2006).
     qfUStar[which(diff(qfUStar) == 1) + 1] <- 2L
   }
   # mark those conditions as bad, when no threshold is defined
@@ -802,37 +854,36 @@ sEddyProc_sMDSGapFillAfterUstar <- function(
   sMDSGapFill(
     fluxVar, QFVar = attr(qfUStar, 'varnames'), QFValue = 0, ...
     , suffix = uStarSuffix)
-  ##value<<
-  ## Vector with quality flag from filtering (here 0: good data
-  ## , 1: low turbulence, 2: first half hour after low turbulence
-  ## , 3: no threshold available, 4: missing uStar value)
-  ## Gap filling results are in sTEMP data frame (with renamed columns)
-  ## that can be retrieved by \code{\link{sEddyProc_sExportResults}}.
   return(invisible(qfUStar))
   # example in Eddy.R sEddyProc.example
   }
 sEddyProc$methods(sMDSGapFillAfterUstar = sEddyProc_sMDSGapFillAfterUstar)
 
-
+#' sEddyProc sMDSGapFillAfterUStarDistr
+#'
+#' gapfilling for several filters of estimated friction velocity Ustar thresholds.
+#' @details This method is superseded by
+#' \code{\link{sEddyProc_sMDSGapFillUStarScens}} and only there
+#' for backward portability.
+#' @param ... other arguments to
+#' \code{\link{sEddyProc_sMDSGapFillAfterUstar}} and \code{\link{sEddyProc_sMDSGapFill}}
+#' such as \code{fluxVar}
+#' @param uStarTh data.frame with first column, season names,
+#' and remaining columns different estimates of uStar Threshold.
+#' If the data.frame has only one row, then each uStar threshold estimate
+#' is applied to the entire dataset.
+#' Entries in first column must match levels in argument \code{seasonFactor}
+#' @param uStarSuffixes String vector
+#' to distinguish result columns for different ustar values.
+#' Its length must correspond to column numbers in \code{UstarThres.m.n}.
+#' @seealso \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
 #' @export
 sEddyProc_sMDSGapFillAfterUStarDistr <- function(
-  ### gapfilling for several filters of estimated friction velocity Ustar thresholds.
-  ...                 ##<< other arguments to
-  ## \code{\link{sEddyProc_sMDSGapFillAfterUstar}} and \code{\link{sEddyProc_sMDSGapFill}}
-  ## such as \code{fluxVar}
-  , uStarTh		  ##<< data.frame with first column, season names,
-  ## and remaining columns different estimates of uStar Threshold.
-  ## If the data.frame has only one row, then each uStar threshold estimate
-  ## is applied to the entire dataset.
-  ## Entries in first column must match levels in argument \code{seasonFactor}
-  , uStarSuffixes = colnames(uStarTh)[-1]  ##<< String vector
-  ## to distinguish result columns for different ustar values.
-  ## Its length must correspond to column numbers in \code{UstarThres.m.n}.
+  ...
+  , uStarTh
+  , uStarSuffixes = colnames(uStarTh)[-1]
   # return value function \code{\link{sEddyProc_sEstUstarThresholdDistribution}}
 ) {
-  ##details<< This method is superseded by
-  ##\code{\link{sEddyProc_sMDSGapFillUStarScens}} and only there
-  ## for backward portability.
   warning(
     "Method sEddyProc_sMDSGapFillAfterUStarDistr has been deprecated. "
     , "Please, replace it by calls to 'sEddyProc_sMDSGapFillUStarScens' "
@@ -850,30 +901,43 @@ sEddyProc_sMDSGapFillAfterUStarDistr <- function(
 sEddyProc$methods(
   sMDSGapFillAfterUStarDistr = sEddyProc_sMDSGapFillAfterUStarDistr)
 
+#' sEddyProc sMDSGapFillUStarScens
+#'
+#' gapfilling for several filters of estimated friction velocity Ustar thresholds.
+#' @details sEddyProc$sMDSGapFillUStarDistr: calling
+#' \code{\link{sEddyProc_sMDSGapFillAfterUstar}} for several filters of
+#' friction velocity Ustar.
+#'
+#' The scenarios need to be set before by
+#' \code{\link{sEddyProc_sSetUstarScenarios}} or accepting the defaults
+#' annual estimates of \code{link{sEddyProc_sEstimateUstarScenarios}}.
+#'
+#' Then the difference between output columns NEE_U05_f and NEE_U95_f
+#' corresponds to the uncertainty
+#' introduced by the uncertain estimate of the u* threshold.
+#' @param ... other arguments to
+#' \code{\link{sEddyProc_sMDSGapFillAfterUstar}} and
+#' \code{\link{sEddyProc_sMDSGapFill}}
+#' such as \code{fluxVar}
+#' @return Matrix (columns correspond to u* Scenarios) with quality flag from
+#' filtering ustar (0 - good data, 1 - filtered data)
+#'
+#' Gap filling results in sTEMP data frame (with renamed columns), that
+#' can be retrieved by \code{\link{sEddyProc_sExportResults}}.
+#' Each of the outputs is calculated for several u* r-estimates and
+#' distinguished by a suffix after the variable.
+#' E.g. with an an entry "U05" in \code{uStarSuffixes} in
+#' \code{\link{sEddyProc_sSetUstarScenarios}}
+#' the corresponding filled NEE can be found in output column "NEE_U05_f".
+#' @seealso \href{../doc/useCase.html}{useCase vignette}
+#'
+#' \code{\link{sEddyProc-class}}, \code{\link{REddyProc-package}}
+#' @author TW
 #' @export
 sEddyProc_sMDSGapFillUStarScens <- function(
-  ### gapfilling for several filters of estimated friction velocity Ustar thresholds.
-  ...                 ##<< other arguments to
-  ## \code{\link{sEddyProc_sMDSGapFillAfterUstar}} and
-  ## \code{\link{sEddyProc_sMDSGapFill}}
-  ## such as \code{fluxVar}
+  ...
 ) {
-  ##author<< TW
-  ##details<<
-  ## sEddyProc$sMDSGapFillUStarDistr: calling
-  ## \code{\link{sEddyProc_sMDSGapFillAfterUstar}} for several filters of
-  ## friction velocity Ustar.
-  ##
-  ## The scenarios need to be set before by
-  ## \code{\link{sEddyProc_sSetUstarScenarios}} or accepting the defaults
-  ## annual estimates of \code{link{sEddyProc_sEstimateUstarScenarios}}.
-  ##
-  ## Then the difference between output columns NEE_U05_f and NEE_U95_f
-  ## corresponds to the uncertainty
-  ## introduced by the uncertain estimate of the u* threshold.
   #
-  ##seealso<<
-  ## \href{../doc/useCase.html}{useCase vignette}
   uStarTh <- .self$sUSTAR_SCEN
   uStarSuffixes <- colnames(.self$sUSTAR_SCEN)[-1]
   nEstimates <- ncol(uStarTh) - 1L
@@ -887,16 +951,5 @@ sEddyProc_sMDSGapFillUStarScens <- function(
   })
   filterMat <- do.call(cbind, filterCols)
   return(invisible(filterMat))
-  ##value<<
-  ## Matrix (columns correspond to u* Scenarios) with quality flag from
-  ## filtering ustar (0 - good data, 1 - filtered data)
-  ##
-  ## Gap filling results in sTEMP data frame (with renamed columns), that
-  ## can be retrieved by \code{\link{sEddyProc_sExportResults}}.
-  ## Each of the outputs is calculated for several u* r-estimates and
-  ## distinguished by a suffix after the variable.
-  ## E.g. with an an entry "U05" in \code{uStarSuffixes} in
-  ## \code{\link{sEddyProc_sSetUstarScenarios}}
-  ## the corresponding filled NEE can be found in output column "NEE_U05_f".
 }
 sEddyProc$methods(sMDSGapFillUStarScens = sEddyProc_sMDSGapFillUStarScens)
