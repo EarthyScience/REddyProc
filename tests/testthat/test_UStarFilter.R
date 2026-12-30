@@ -148,10 +148,11 @@ repeat_year <- function(ds) {
 test_that("sEstUstarThold: tropic (one temp-class and seasons spanning years",{
   ds2 <- repeat_year(EddyDataWithPosix.F)
   eddyC <- sEddyProc$new('DE-Tha', ds2, c('NEE','Rg','Tair','VPD','Ustar'))
+  # create a seasonFactor that spans several years
   seasonFactor <- usCreateSeasonFactorYday(eddyC$sDATA$sDateTime,  startyday = c(30,300))
   table(seasonFactor)
   plot(eddyC$sDATA$sDateTime, seasonFactor)
-  # construct a constrained-temperature dataset
+  # construct an example constrained-temperature dataset
   #   for each season set NEE to missing for temperatures outside
   #   median(nighttime temperature in season) +- 1
   swThr <- usControlUstarSubsetting()$swThr
