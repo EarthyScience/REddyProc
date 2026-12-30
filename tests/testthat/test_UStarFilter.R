@@ -171,6 +171,7 @@ test_that("sEstUstarThold: tropic (one temp-class and seasons spanning years",{
   ctrlUstarEst <- usControlUstarEst(firstUStarMeanCheck = 0.25)
   (res <- eddyC$sEstUstarThold(
     ctrlUstarSub = ctrlUstarSub, ctrlUstarEst = ctrlUstarEst, seasonFactor = seasonFactor))
+  expect_equal(nrow(eddyC$sUSTAR_DETAILS$tempInSeason), 1)
   expect_equal( res$uStar[1], 0.35, tolerance = 0.01, scale = 1 )
 })
 
