@@ -3,6 +3,7 @@
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # Author: TW
 #require(testthat)
+library(lubridate)
 context("UStarFilter")
 # Furher context: fCheckColNames, fCheckColNumeric, fCheckOutsideRange
 
@@ -133,6 +134,30 @@ test_that("sEddyProc_sSetUStarSeasons nonalphabetically",{
   expected <- unname(thr[as.character(seasonFactor)])
   expect_equal(applied, expected)
 })
+
+repeat_year <- function(ds) {
+  ds2 <- ds
+  ds2$DateTime <- ds$DateTime + years(1)
+  ds2$Year <- ds$Year + 1
+  if (!all(diff(ds2$DateTime) == diff(ds2$DateTime)[1])) error(
+    "need to provide a single full year of equidistant timesteps to repeat_year")
+  rbind(ds, ds2)
+}
+
+
+test_that("sEstUstarThold: tropic (one temp-class and seasons spanning years",{
+  ds2 <- repeat_year(EddyDataWithPosix.F)
+  eddyC <- sEddyProc$new('DE-Tha', ds2, c('NEE','Rg','Tair','VPD','Ustar'))
+  seasonFactor <- usCreateSeasonFactorYday(eddyC$sDATA$sDateTime,  startyday = c(30,300))
+  table(seasonFactor)
+  plot(eddyC$sDATA$sDateTime, seasonFactor)
+  ctrlUstarSub <- usControlUstarSubsetting(taClasses = 1)
+  (res <- eddyC$sEstUstarThold(ctrlUstarSub = ctrlUstarSub, seasonFactor = seasonFactor))
+  # TODO: use ATTO testset. here not uStar threshold is found
+})
+
+
+
 
 test_that("sEstUstarThold: using ChangePointDetection",{
 			eddyC <- sEddyProc$new(

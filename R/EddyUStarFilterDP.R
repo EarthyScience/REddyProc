@@ -729,8 +729,8 @@ usControlUstarSubsetting <- function(
   )
   if (ctrl$swThr != 10) warning(
     "WARNING: parameter swThr set to non default value!")
-  if (ctrl$taClasses != 7) warning(
-    "WARNING: parameter taClasses set to non default value!")
+  if ((ctrl$taClasses != 7) && (ctrl$taClasses != 1)) warning(
+    "WARNING: parameter taClasses set to non default value of ",ctrl$taClasses,"!")
   if (ctrl$UstarClasses != 20) warning(
     "WARNING: parameter UstarClasses set to non default value!")
   if (ctrl$minRecordsWithinTemp != 100) warning(
@@ -767,8 +767,8 @@ usControlUstarSubsetting <- function(
 #' (Dez, Jan, Feb)(Mar, April, May)(June, July, August), (Sept, Oct, Nov)
 #' @return Integer vector length(dates), with each unique value representing one season
 #' @seealso \code{\link{usCreateSeasonFactorMonthWithinYear}},
-#' \code{\link{usCreateSeasonFactorYday}},
 #' \code{\link{usCreateSeasonFactorYdayYear}}
+#' \code{\link{usCreateSeasonFactorYday}},
 #'
 #' \code{\link{REddyProc-package}}
 #' @author TW
@@ -874,42 +874,41 @@ usCreateSeasonFactorMonthWithinYear <- function(
 
 #' usCreateSeasonFactorYday
 #'
-#' Compute year-spanning Seasonfactor by starting year-day
-#' @details With default parameterization, dates are assumed to denote begin
-#' or center of the eddy time period.
-#' If working with dates that denote the end of the period,
-#' use \code{yday = as.POSIXlt(fGetBeginOfEddyPeriod(dates))$yday}
+#' Compute year-spanning Seasonfactor without regarding year, i.e. with
+#' each season non-contiguous spanning all years in the data.
+#' @details
+#' This assumes that roughness is changing seasonally within one year, but
+#' for the same season one can neglect the interannual change. The pooling of
+#' the data across years might help finding proper thresholds.
 #' @param dates POSIXct vector of length of the data set to be filled,
 #' specifying the center-time of each record
-#' @param yday integer (1-366) vector of length
-#' of the data set to be filled, specifying the day of the year
-#' (1..366) for each record
-#' @param year integer vector of length of
-#' the data set to be filled, specifying the year
-#' @param startYday integer vector (1-366) specifying
+#' @param startyday integer vector (1-366) specifying
 #' the starting yearDay for each season in increasing order
 #' @return Integer vector of length \code{nrow(ds)},
-#' each unique class representing one season
+#' each unique class representing one season. The season starting at the highest
+#' startYday ecnompasses the day before the lowest startYday.
 #' @seealso \code{\link{usCreateSeasonFactorMonth}}
 #'
 #' \code{\link{REddyProc-package}}
 #' @author TW
 #' @export
-usCreateSeasonFactorYday <- function(
-	dates
-	, yday = as.POSIXlt(dates)$yday + 1L
-	, year = as.POSIXlt(dates)$year + 1900L
-	, startYday = c(335, 60, 152, 244)
-) {
-	starts <- data.frame(
-	             yday = sort(unique(startYday))
-	           , year = rep(sort(unique(year)), each = length(startYday)) )
-	usCreateSeasonFactorYdayYear(dates, yday, year, starts)
+usCreateSeasonFactorYday <- function(dates, startyday) {
+  yearDays = as.POSIXlt(dates)$yday + 1L
+  yday_start = sort(unique(startyday))
+  seasonFac <- rep(tail(yday_start,1), length(yearDays)) # assume last period
+  for (i in 1:(length(yday_start) - 1) ) {
+    bo <- (yearDays >= yday_start[i]) & (yearDays < yday_start[i + 1])
+    seasonFac[bo] <- yday_start[i]
+  }
+  #plot(seasonFac ~ dates); levels(as.factor(seasonFac))
+  as.factor(seasonFac)
+
 }
 
 .tmp.f  <- function() {
 	EddyDataWithPosix.F <- ds <- fConvertTimeToPosix(
 	  Example_DETha98, 'YDH', Year = 'Year', Day = 'DoY', Hour = 'Hour')
+	#	dates = ds$DateTime
 	table(res <- usCreateSeasonFactorYday(ds$DateTime))
 	plot.default(res ~ ds$DateTime)
 }
