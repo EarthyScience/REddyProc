@@ -46,8 +46,8 @@ by \code{dates = myDataset$DateTime + 15 * 60}
 }
 \seealso{
 \code{\link{usCreateSeasonFactorMonthWithinYear}},
-\code{\link{usCreateSeasonFactorYday}},
 \code{\link{usCreateSeasonFactorYdayYear}}
+\code{\link{usCreateSeasonFactorYday}},
 
 \code{\link{REddyProc-package}}
 }

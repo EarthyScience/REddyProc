@@ -737,8 +737,9 @@ usControlUstarSubsetting <- function(
     "WARNING: parameter minRecordsWithinTemp set to non default value!")
   if (ctrl$minRecordsWithinSeason != 160) warning(
     "WARNING: parameter minRecordsWithinSeason set to non default value!")
-  if (ctrl$minRecordsWithinYear != 3000) warning(
-    "WARNING: parameter minRecordsWithinYear set to non default value!")
+  if ((ctrl$minRecordsWithinYear != 3000) && (ctrl$minRecordsWithinYear != 0)) warning(
+    "WARNING: parameter minRecordsWithinYear set to non default value of ",
+    ctrl$minRecordsWithinYear,"!")
   ctrl
 }
 
@@ -880,6 +881,9 @@ usCreateSeasonFactorMonthWithinYear <- function(
 #' This assumes that roughness is changing seasonally within one year, but
 #' for the same season one can neglect the interannual change. The pooling of
 #' the data across years might help finding proper thresholds.
+#' Skip the test on minimum valid records during single years by
+#' \code{ctrlUstarSub = usControlUstarSubsetting(minRecordsWithinYear = 0)}
+#' as argument to \code{\link{usEstUstarThreshold}}
 #' @param dates POSIXct vector of length of the data set to be filled,
 #' specifying the center-time of each record
 #' @param startyday integer vector (1-366) specifying
@@ -1068,6 +1072,7 @@ usGetYearOfSeason <- function(
 #' @param isBinSizeFloorUsed set to FALSE to postpone rounding on
 #' start and end values
 #' @return integer vector of same length as x, with unique value for each bin
+#' starting from integer 1L
 #' @noRd
 .binWithEqualValuesBalanced <- function(
 	x
@@ -1075,7 +1080,7 @@ usGetYearOfSeason <- function(
 	, tol = 1e-8
 	, isBinSizeFloorUsed = TRUE
 ) {
-	if (nBin == 1L) return(integer(length(x)))
+	if (nBin == 1L) return(rep(1L,length(x)))
 	binSize <- length(x) / nBin
 	if (isBinSizeFloorUsed) binSize <- floor(binSize)
 	breaksX <- which(diff(x) > tol) + 1

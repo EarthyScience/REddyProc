@@ -10,25 +10,22 @@ usCreateSeasonFactorYday(dates, startyday)
 \item{dates}{POSIXct vector of length of the data set to be filled,
 specifying the center-time of each record}
 
-\item{yday}{integer (1-366) vector of length
-of the data set to be filled, specifying the day of the year
-(1..366) for each record}
-
-\item{startYday}{integer vector (1-366) specifying
+\item{startyday}{integer vector (1-366) specifying
 the starting yearDay for each season in increasing order}
 }
 \value{
 Integer vector of length \code{nrow(ds)},
-each unique class representing one season
+each unique class representing one season. The season starting at the highest
+startYday ecnompasses the day before the lowest startYday.
 }
 \description{
-Compute year-spanning Seasonfactor by starting year-day
+Compute year-spanning Seasonfactor without regarding year, i.e. with
+each season non-contiguous spanning all years in the data.
 }
 \details{
-With default parameterization, dates are assumed to denote begin
-or center of the eddy time period.
-If working with dates that denote the end of the period,
-use \code{yday = as.POSIXlt(fGetBeginOfEddyPeriod(dates))$yday}
+This assumes that roughness is changing seasonally within one year, but
+for the same season one can neglect the interannual change. The pooling of
+the data across years might help finding proper thresholds.
 }
 \seealso{
 \code{\link{usCreateSeasonFactorMonth}}

@@ -139,7 +139,7 @@ repeat_year <- function(ds) {
   ds2 <- ds
   ds2$DateTime <- ds$DateTime + years(1)
   ds2$Year <- ds$Year + 1
-  if (!all(diff(ds2$DateTime) == diff(ds2$DateTime)[1])) error(
+  if (!all(diff(ds2$DateTime) == diff(ds2$DateTime)[1])) stop(
     "need to provide a single full year of equidistant timesteps to repeat_year")
   rbind(ds, ds2)
 }
@@ -151,10 +151,33 @@ test_that("sEstUstarThold: tropic (one temp-class and seasons spanning years",{
   seasonFactor <- usCreateSeasonFactorYday(eddyC$sDATA$sDateTime,  startyday = c(30,300))
   table(seasonFactor)
   plot(eddyC$sDATA$sDateTime, seasonFactor)
-  ctrlUstarSub <- usControlUstarSubsetting(taClasses = 1)
-  (res <- eddyC$sEstUstarThold(ctrlUstarSub = ctrlUstarSub, seasonFactor = seasonFactor))
-  # TODO: use ATTO testset. here not uStar threshold is found
+  # construct a constrained-temperature dataset
+  #   for each season set NEE to missing for temperatures outside
+  #   median(nighttime temperature in season) +- 1
+  swThr <- usControlUstarSubsetting()$swThr
+  ds2b <- ds2 %>%
+    mutate(season = seasonFactor) %>%
+    group_by(season) %>%
+    mutate(NEE = ifelse(
+      abs(Tair - median(Tair[Rg < swThr & is.finite(NEE)], na.rm = TRUE)) <= 1.0,
+      NEE, NA_real_)) %>%
+    ungroup() %>%
+    #select(-season) %>%
+    as.data.frame()
+  eddyC <- sEddyProc$new('DE-Tha', ds2b, c('NEE','Rg','Tair','VPD','Ustar'))
+  # skip test on minimum records within year
+  ctrlUstarSub <- usControlUstarSubsetting(taClasses = 1, minRecordsWithinYear = 0)
+  # loosen test on whether experiencing low turbulence conditions
+  ctrlUstarEst <- usControlUstarEst(firstUStarMeanCheck = 0.25)
+  (res <- eddyC$sEstUstarThold(
+    ctrlUstarSub = ctrlUstarSub, ctrlUstarEst = ctrlUstarEst, seasonFactor = seasonFactor))
+  expect_equal( res$uStar[1], 0.35, tolerance = 0.01, scale = 1 )
 })
+
+tmpf = function(){
+  eddyC$sPlotNEEVersusUStarForSeason("30")
+  eddyC$sPlotNEEVersusUStarForSeason("300")
+}
 
 
 
